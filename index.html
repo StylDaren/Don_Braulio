@@ -5,1548 +5,213 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Don Braulio | Salón, Carretilla y Caja</title>
   <style>
-    :root {
-      --bg-body: #f4f1ee;
-      --bg-card: #ffffff;
-      --bg-sub: #faf7f4;
-      --header-bg: #006b43;
-      --orange-soft: #dff2e8;
-      --orange-card: #087447;
-      --orange-deep: #006b43;
-      --red-alert: #dc2626;
-      --red-dark: #991b1b;
-      --amber-precuenta: #facc15;
-      --text-main: #1f2937;
-      --text-muted: #6b7280;
-      --border: #e5ded6;
-      --radius: 16px;
-      --shadow: 0 4px 14px rgba(0, 70, 43, 0.10);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background: var(--bg-body);
-      color: var(--text-main);
-      padding-bottom: 84px;
-    }
-
-    /* TOP BAR */
-    header {
-      background: var(--header-bg);
-      color: #ffffff;
-      padding: 14px 16px 18px;
-      border-bottom-left-radius: 22px;
-      border-bottom-right-radius: 22px;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      box-shadow: 0 4px 16px rgba(0, 85, 54, 0.25);
-    }
-
-    .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .header-title {
-      font-size: 1.08rem;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-    }
-
-    .header-sub {
-      font-size: 0.78rem;
-      opacity: 0.92;
-      margin-top: 2px;
-    }
-
-    .sync-badge {
-      background: rgba(255, 255, 255, 0.2);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      color: #fff;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 13px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      transition: transform 0.1s, opacity 0.2s;
-    }
-    button:active { transform: scale(0.97); }
-
-    .btn-orange {
-      background: var(--header-bg);
-      color: #fff;
-      padding: 12px 16px;
-    }
-
-    .btn-red {
-      background: var(--red-alert);
-      color: #fff;
-      padding: 12px 16px;
-    }
-
-    .btn-soft {
-      background: var(--orange-soft);
-      color: var(--orange-deep);
-      border: 1px solid #fed7aa;
-      padding: 10px 14px;
-    }
-
-    .btn-ghost {
-      background: #fff;
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      padding: 10px 14px;
-    }
-
-    /* ZONA MESAS BAR */
-    .zona-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .zona-label {
-      font-weight: 800;
-      font-size: 0.95rem;
-      color: var(--orange-deep);
-    }
-
-    .btn-llevar-top {
-      background: var(--red-alert);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.25);
-    }
-
-    /* GRID 2 COLUMNAS CONSECUTIVAS */
-    .tables-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
-    .table-tile {
-      border-radius: 15px;
-      padding: 15px 12px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      min-height: 112px;
-      gap: 6px;
-      box-shadow: var(--shadow);
-      border: 2px solid transparent;
-    }
-
-    .table-tile.free {
-      background: linear-gradient(145deg, #087a4b, #00643e);
-      color: #ffffff;
-      border-color: #005536;
-    }
-
-    .table-tile.occupied {
-      background: linear-gradient(145deg, #b91c1c, #991b1b);
-      color: #ffffff;
-      border-color: #7f1d1d;
-    }
-
-    .tile-name {
-      font-size: 1rem;
-      font-weight: 900;
-      letter-spacing: 0.3px;
-      text-transform: uppercase;
-    }
-
-    .tile-tag {
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.32);
-    }
-
-    .table-tile.occupied .tile-tag {
-      background: rgba(0, 0, 0, 0.28);
-      color: #fecaca;
-    }
-
-    .tile-status {
-      font-size: 0.8rem;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-    }
-
-    .tile-meta {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-      font-weight: 700;
-      margin-top: 4px;
-      padding-top: 6px;
-      border-top: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .tile-price {
-      color: #fde047;
-      font-weight: 900;
-      font-size: 0.88rem;
-    }
-
-    /* VISTA DETALLE MESA */
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 15px;
-      box-shadow: var(--shadow);
-    }
-
-    .order-item-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      display: flex;
-      align-items: stretch;
-      overflow: hidden;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    }
-
-    .qty-strip {
-      background: var(--header-bg);
-      color: #fff;
-      min-width: 42px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 1rem;
-    }
-
-    .item-body {
-      flex: 1;
-      padding: 10px 12px;
-    }
-
-    .item-top-line {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 0.92rem;
-    }
-
-    .item-notes {
-      font-size: 0.77rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-      line-height: 1.35;
-    }
-
-    .station-pill {
-      display: inline-block;
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 6px;
-      margin-top: 4px;
-    }
-
-    .station-cocina { background: var(--orange-soft); color: var(--orange-deep); }
-    .station-carretilla { background: #fee2e2; color: var(--red-alert); }
-
-    .item-del-btn {
-      background: #fee2e2;
-      color: var(--red-alert);
-      width: 42px;
-      border-radius: 0;
-      font-weight: 900;
-    }
-
-    .table-bottom-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 8px;
-    }
-
-    .btn-new-order-pill {
-      background: var(--header-bg);
-      color: #fff;
-      padding: 15px;
-      border-radius: 999px;
-      font-size: 1rem;
-      font-weight: 800;
-      box-shadow: 0 6px 16px rgba(0, 85, 54, 0.22);
-    }
-
-    .btn-precuenta-pill {
-      background: var(--amber-precuenta);
-      color: #1f2937;
-      padding: 14px 20px;
-      border-radius: 999px;
-      font-size: 1rem;
-      font-weight: 900;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 5px 14px rgba(250, 204, 21, 0.35);
-    }
-
-    /* TICKETS COCINA Y CARRETILLA */
-    .ticket-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-left: 6px solid var(--header-bg);
-      border-radius: 15px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: var(--shadow);
-    }
-
-    .ticket-card.carretilla { border-left-color: var(--red-alert); }
-
-    .ticket-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .dish-row {
-      background: var(--bg-sub);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-    }
-
-    .dish-row.done {
-      opacity: 0.5;
-      text-decoration: line-through;
-    }
-
-    /* INPUTS Y CHIPS */
-    input, select {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--bg-sub);
-      color: var(--text-main);
-      font-size: 0.94rem;
-      outline: none;
-    }
-    input:focus, select:focus { border-color: var(--header-bg); }
-
-    label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: var(--text-muted);
-      margin-bottom: 5px;
-    }
-
-    .chip-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
-
-    .chip-btn {
-      background: var(--bg-sub);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    .chip-btn.selected {
-      background: var(--orange-soft);
-      color: var(--orange-deep);
-      border-color: var(--header-bg);
-    }
-
-    .chip-btn.selected-red {
-      background: #fee2e2;
-      color: var(--red-alert);
-      border-color: var(--red-alert);
-    }
-
-    /* MODALES */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(17, 24, 39, 0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 90;
-    }
-    .modal-backdrop.open { display: flex; }
-
-    .modal-box {
-      background: var(--bg-card);
-      border-radius: 18px;
-      padding: 18px;
-      width: 100%;
-      max-width: 460px;
-      max-height: 90vh;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.25);
-    }
-
-    .menu-pick-item {
-      background: var(--bg-sub);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      text-align: left;
-    }
-
-    .cat-tabs {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-
-    .cat-tab {
-      background: var(--bg-sub);
-      color: var(--text-muted);
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      white-space: nowrap;
-      border: 1px solid var(--border);
-    }
-
-    .cat-tab.active {
-      background: var(--header-bg);
-      color: #fff;
-      border-color: var(--header-bg);
-    }
-
-    /* BOTTOM NAV */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: var(--bg-card);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 4px;
-      z-index: 50;
-    }
-
-    .nav-item {
-      flex: 1;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 0.74rem;
-      font-weight: 800;
-      padding: 7px 4px;
-      border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-
-    .nav-item.active {
-      background: var(--orange-soft);
-      color: var(--orange-deep);
-    }
-
-    .view-section { display: none; }
-    .view-section.active { display: flex; flex-direction: column; gap: 14px; }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .kpi-card {
-      background: var(--bg-sub);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .kpi-card small { font-size: 0.72rem; color: var(--text-muted); font-weight: 800; }
-    .kpi-card div { font-size: 1.15rem; font-weight: 900; margin-top: 3px; }
-
-    .empty-msg {
-      text-align: center;
-      color: var(--text-muted);
-      padding: 24px 12px;
-      font-size: 0.88rem;
-    }
+    :root{--bg-body:#f4f1ee;--bg-card:#fff;--bg-sub:#faf7f4;--header-bg:#006b43;--orange-soft:#dff2e8;--orange-deep:#006b43;--red-alert:#dc2626;--amber-precuenta:#facc15;--text-main:#1f2937;--text-muted:#6b7280;--border:#e5ded6;--radius:16px;--shadow:0 4px 14px rgba(0,70,43,.10)}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+    body{background:var(--bg-body);color:var(--text-main);padding-bottom:84px}
+    header{background:var(--header-bg);color:#fff;padding:14px 16px 18px;border-bottom-left-radius:22px;border-bottom-right-radius:22px;position:sticky;top:0;z-index:40;box-shadow:0 4px 16px rgba(0,85,54,.25)}
+    .header-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.header-title{font-size:1.08rem;font-weight:800;letter-spacing:.2px}.header-sub{font-size:.78rem;opacity:.92;margin-top:2px}.sync-badge{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+    .container{max-width:720px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:14px}
+    button{cursor:pointer;border:0;border-radius:13px;font-weight:700;font-size:.9rem;transition:transform .1s,opacity .2s}button:active{transform:scale(.97)}
+    .btn-orange{background:var(--header-bg);color:#fff;padding:12px 16px}.btn-red{background:var(--red-alert);color:#fff;padding:12px 16px}.btn-soft{background:var(--orange-soft);color:var(--orange-deep);border:1px solid #b7dec9;padding:10px 14px}.btn-ghost{background:#fff;color:var(--text-main);border:1px solid var(--border);padding:10px 14px}
+    .zona-bar{display:flex;justify-content:space-between;align-items:center;gap:10px}.zona-label{font-weight:800;font-size:.95rem;color:var(--orange-deep)}.btn-llevar-top{background:var(--red-alert);color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;box-shadow:0 4px 10px rgba(220,38,38,.25)}
+    .tables-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.table-tile{border-radius:15px;padding:15px 12px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:112px;gap:6px;box-shadow:var(--shadow);border:2px solid transparent}.table-tile.free{background:linear-gradient(145deg,#087a4b,#00643e);color:#fff;border-color:#005536}.table-tile.occupied{background:linear-gradient(145deg,#b91c1c,#991b1b);color:#fff;border-color:#7f1d1d}.tile-name{font-size:1rem;font-weight:900;letter-spacing:.3px;text-transform:uppercase}.tile-tag{font-size:.72rem;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.32)}.table-tile.occupied .tile-tag{background:rgba(0,0,0,.28);color:#fecaca}.tile-status{font-size:.8rem;font-weight:800;letter-spacing:.4px}.tile-meta{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:.78rem;font-weight:700;margin-top:4px;padding-top:6px;border-top:1px solid rgba(255,255,255,.2)}.tile-price{color:#fde047;font-weight:900;font-size:.88rem}
+    .card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow)}.order-item-card{background:#fff;border:1px solid var(--border);border-radius:13px;display:flex;align-items:stretch;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.04)}.qty-strip{background:var(--header-bg);color:#fff;min-width:42px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1rem}.item-body{flex:1;padding:10px 12px;min-width:0}.item-top-line{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-weight:800;font-size:.92rem}.item-top-line span:first-child{overflow-wrap:anywhere}.item-notes{font-size:.77rem;color:var(--text-muted);margin-top:4px;line-height:1.4}.station-pill{display:inline-block;font-size:.68rem;font-weight:800;padding:2px 7px;border-radius:6px;margin-top:4px}.station-cocina{background:var(--orange-soft);color:var(--orange-deep)}.station-carretilla{background:#fee2e2;color:var(--red-alert)}.item-del-btn{background:#fee2e2;color:var(--red-alert);width:42px;border-radius:0;font-weight:900;flex-shrink:0}
+    .table-bottom-actions{display:flex;flex-direction:column;gap:10px;margin-top:8px}.btn-new-order-pill{background:var(--header-bg);color:#fff;padding:15px;border-radius:999px;font-size:1rem;font-weight:800;box-shadow:0 6px 16px rgba(0,85,54,.22)}.btn-precuenta-pill{background:var(--amber-precuenta);color:#1f2937;padding:14px 20px;border-radius:999px;font-size:1rem;font-weight:900;display:flex;justify-content:space-between;align-items:center;box-shadow:0 5px 14px rgba(250,204,21,.35)}
+    .ticket-card{background:#fff;border:1px solid var(--border);border-left:6px solid var(--header-bg);border-radius:15px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}.ticket-card.carretilla{border-left-color:var(--red-alert)}.ticket-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.dish-row{background:var(--bg-sub);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}.dish-row.done{opacity:.5;text-decoration:line-through}
+    input,select{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--border);background:var(--bg-sub);color:var(--text-main);font-size:.94rem;outline:none}input:focus,select:focus{border-color:var(--header-bg)}label{display:block;font-size:.78rem;font-weight:800;color:var(--text-muted);margin-bottom:5px}.chip-group{display:flex;flex-wrap:wrap;gap:7px}.chip-btn{background:var(--bg-sub);color:var(--text-main);border:1px solid var(--border);padding:8px 12px;border-radius:10px;font-size:.82rem;font-weight:700}.chip-btn.selected{background:var(--orange-soft);color:var(--orange-deep);border-color:var(--header-bg)}.chip-btn.selected-red{background:#fee2e2;color:var(--red-alert);border-color:var(--red-alert)}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(17,24,39,.65);display:none;align-items:center;justify-content:center;padding:14px;z-index:90}.modal-backdrop.open{display:flex}.modal-box{background:var(--bg-card);border-radius:18px;padding:18px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 36px rgba(0,0,0,.25)}.menu-pick-item{background:var(--bg-sub);border:1px solid var(--border);border-radius:12px;padding:11px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}.cat-tabs{display:flex;gap:6px;overflow-x:auto;padding:3px 0 7px}.cat-tab{background:var(--bg-sub);color:var(--text-muted);padding:7px 12px;border-radius:999px;font-size:.8rem;white-space:nowrap;border:1px solid var(--border)}.cat-tab.active{background:var(--header-bg);color:#fff;border-color:var(--header-bg)}
+    /* El buscador queda visible mientras se desplaza la carta. */
+    .picker-search-wrap{position:sticky;top:-18px;z-index:8;background:var(--bg-card);padding:2px 0 8px;margin-bottom:-4px}.picker-search-wrap input{box-shadow:0 3px 8px rgba(0,0,0,.05)}
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 4px;z-index:50}.nav-item{flex:1;background:transparent;color:var(--text-muted);font-size:.74rem;font-weight:800;padding:7px 4px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px}.nav-item.active{background:var(--orange-soft);color:var(--orange-deep)}.view-section{display:none}.view-section.active{display:flex;flex-direction:column;gap:14px}.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.kpi-card{background:var(--bg-sub);border:1px solid var(--border);border-radius:12px;padding:12px}.kpi-card small{font-size:.72rem;color:var(--text-muted);font-weight:800}.kpi-card div{font-size:1.15rem;font-weight:900;margin-top:3px}.empty-msg{text-align:center;color:var(--text-muted);padding:24px 12px;font-size:.88rem}
+    .option-section{display:flex;flex-direction:column;gap:8px;padding-top:2px}.section-divider{border:0;border-top:1px solid var(--border);margin:2px 0}.addon-row{display:grid;grid-template-columns:minmax(0,1fr) 76px;align-items:center;gap:10px;background:var(--bg-sub);border:1px solid var(--border);border-radius:10px;padding:8px 10px}.addon-row small{display:block;color:var(--text-muted);font-size:.72rem;margin-top:2px}.addon-row input{padding:7px;text-align:center;font-weight:800}.check-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.check-option{display:flex;align-items:center;gap:7px;padding:9px 10px;background:var(--bg-sub);border:1px solid var(--border);border-radius:10px;font-size:.83rem;font-weight:700}.check-option input{width:17px;height:17px;accent-color:var(--header-bg);margin:0}.admin-row{display:grid;grid-template-columns:minmax(0,1fr) 86px 36px;gap:8px;align-items:center;background:var(--bg-sub);padding:8px 10px;border-radius:10px;border:1px solid var(--border)}.admin-row input{padding:7px 8px;font-weight:800}.muted-note{font-size:.76rem;color:var(--text-muted);line-height:1.4}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    @media(max-width:390px){.check-list{grid-template-columns:1fr}.admin-row{grid-template-columns:minmax(0,1fr) 76px 32px}.modal-box{padding:15px}}
   </style>
 </head>
 <body>
-
-  <header>
-    <div class="header-top">
-      <div>
-        <div class="header-title" id="headerTitle">DON BRAULIO · SALÓN</div>
-        <div class="header-sub" id="headerSub">Selecciona una mesa o crea pedido para llevar</div>
-      </div>
-      <span class="sync-badge" id="syncBadge">En vivo</span>
-    </div>
-  </header>
+  <header><div class="header-top"><div><div class="header-title" id="headerTitle">DON BRAULIO · SALÓN</div><div class="header-sub" id="headerSub">Selecciona una mesa o crea pedido para llevar</div></div><span class="sync-badge" id="syncBadge">Conectando…</span></div></header>
 
   <main class="container">
-    <!-- 1. VISTA TODAS LAS MESAS -->
-    <section id="view-tables" class="view-section active">
-      <div class="zona-bar">
-        <span class="zona-label">MESAS Y LLEVAR</span>
-        <button type="button" class="btn-llevar-top" id="btnOpenLlevarModal">+ Llevar</button>
-      </div>
-      <div class="tables-grid" id="tablesGrid"></div>
-    </section>
+    <section id="view-tables" class="view-section active"><div class="zona-bar"><span class="zona-label">MESAS Y LLEVAR</span><button type="button" class="btn-llevar-top" id="btnOpenLlevarModal">+ Llevar</button></div><div class="tables-grid" id="tablesGrid"></div></section>
 
-    <!-- 2. VISTA DETALLE DE UNA MESA -->
     <section id="view-table-detail" class="view-section">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <button type="button" class="btn-ghost" id="btnBackToTables">← Volver a Mesas</button>
-        <span id="tableDetailTimer" style="font-size:0.82rem; font-weight:800; color:var(--orange-deep);"></span>
-      </div>
-
-      <div id="tableItemsList" style="display:flex; flex-direction:column; gap:10px;"></div>
-
-      <div class="table-bottom-actions">
-        <button type="button" class="btn-new-order-pill" id="btnOpenNewOrder">+ Nueva Orden</button>
-        <button type="button" class="btn-precuenta-pill" id="btnOpenPrecuenta">
-          <span>🧾 Precuenta / Cobrar</span>
-          <span id="tablePrecuentaTotal">S/ 0.00</span>
-        </button>
-      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button type="button" class="btn-ghost" id="btnBackToTables">← Volver a Mesas</button><span id="tableDetailTimer" style="font-size:.82rem;font-weight:800;color:var(--orange-deep)"></span></div>
+      <div id="tableItemsList" style="display:flex;flex-direction:column;gap:10px"></div>
+      <div class="table-bottom-actions"><button type="button" class="btn-new-order-pill" id="btnOpenNewOrder">+ Nueva Orden</button><button type="button" class="btn-precuenta-pill" id="btnOpenPrecuenta"><span>🧾 Precuenta / Cobrar</span><span id="tablePrecuentaTotal">S/ 0.00</span></button></div>
     </section>
 
-    <!-- 3. VISTA COCINA ADENTRO -->
-    <section id="view-kitchen" class="view-section">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span class="zona-label">COCINA ADENTRO</span>
-        <span id="kitchenCounter" style="font-size:0.8rem; font-weight:800; color:var(--text-muted);">0 pendientes</span>
-      </div>
-      <div id="kitchenList" style="display:flex; flex-direction:column; gap:12px;"></div>
-    </section>
+    <section id="view-kitchen" class="view-section"><div style="display:flex;justify-content:space-between;align-items:center"><span class="zona-label">COCINA ADENTRO</span><span id="kitchenCounter" style="font-size:.8rem;font-weight:800;color:var(--text-muted)">0 pendientes</span></div><div id="kitchenList" style="display:flex;flex-direction:column;gap:12px"></div></section>
+    <section id="view-carretilla" class="view-section"><div style="display:flex;justify-content:space-between;align-items:center"><span class="zona-label" style="color:var(--red-alert)">CARRETILLA (HAMBURGUESAS)</span><span id="carretillaCounter" style="font-size:.8rem;font-weight:800;color:var(--text-muted)">0 pendientes</span></div><div id="carretillaList" style="display:flex;flex-direction:column;gap:12px"></div></section>
 
-    <!-- 4. VISTA CARRETILLA (HAMBURGUESAS AFUERA) -->
-    <section id="view-carretilla" class="view-section">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span class="zona-label" style="color:var(--red-alert);">CARRETILLA (HAMBURGUESAS)</span>
-        <span id="carretillaCounter" style="font-size:0.8rem; font-weight:800; color:var(--text-muted);">0 pendientes</span>
-      </div>
-      <div id="carretillaList" style="display:flex; flex-direction:column; gap:12px;"></div>
-    </section>
-
-    <!-- 5. VISTA CARTA (EDITAR PRECIOS Y AGREGAR) -->
     <section id="view-menu" class="view-section">
-      <div class="card">
-        <div style="font-weight:900; margin-bottom:10px;">Agregar Nuevo Ítem a la Carta</div>
-        <form id="addMenuForm" style="display:flex; flex-direction:column; gap:10px;">
-          <div>
-            <label>Nombre del plato / sándwich / bebida</label>
-            <input type="text" id="newItemName" placeholder="Ej. Inca Kola 1L" required />
-          </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-            <div>
-              <label>Categoría</label>
-              <select id="newItemCat">
-                <option value="plato">Comida · Plato</option>
-                <option value="hamburguesa">Comida · Hamburguesa / Sándwich</option>
-                <option value="bebida">Bebida · Gaseosa / Agua / Chicha</option>
-              </select>
-            </div>
-            <div>
-              <label>Precio (S/)</label>
-              <input type="number" id="newItemPrice" min="0" step="0.5" placeholder="15.00" required />
-            </div>
-          </div>
-          <button type="submit" class="btn-orange">Guardar en Carta</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <div style="font-weight:900; margin-bottom:10px;">Ajustar Precios de la Carta</div>
-        <div id="menuEditList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <div class="card"><div style="font-weight:900;margin-bottom:10px">Agregar Nuevo Ítem a la Carta</div><form id="addMenuForm" style="display:flex;flex-direction:column;gap:10px"><div><label>Nombre del plato / sándwich / bebida</label><input type="text" id="newItemName" placeholder="Ej. Inca Kola 1L" required></div><div class="two-col"><div><label>Categoría</label><select id="newItemCat"><option value="plato">Comida · Plato</option><option value="hamburguesa">Comida · Hamburguesa / Sándwich</option><option value="bebida">Bebida · Gaseosa / Agua / Chicha</option></select></div><div><label>Precio (S/)</label><input type="number" id="newItemPrice" min="0" step="0.5" placeholder="15.00" required></div></div><button type="submit" class="btn-orange">Guardar en Carta</button></form></div>
+      <div class="card"><div style="font-weight:900;margin-bottom:10px">Ajustar precios de la carta</div><div id="menuEditList" style="display:flex;flex-direction:column;gap:8px"></div></div>
+      <div class="card"><div style="font-weight:900;margin-bottom:5px">Administrar adicionales</div><p class="muted-note" style="margin-bottom:12px">Modifica los precios o agrega adicionales propios. Los adicionales de platos y hamburguesas se pueden pedir más de una vez (por ejemplo, 2 porciones de pollo).</p>
+        <form id="addAddonForm" style="display:flex;flex-direction:column;gap:10px"><div><label>Nombre del adicional</label><input id="newAddonName" type="text" placeholder="Ej. Presa de milanesa" required></div><div class="two-col"><div><label>Se muestra en</label><select id="newAddonCat"><option value="plato">Platos</option><option value="hamburguesa">Hamburguesas</option><option value="ambos">Platos y hamburguesas</option></select></div><div><label>Precio (S/)</label><input id="newAddonPrice" type="number" min="0" step="0.5" placeholder="2.00" required></div></div><button type="submit" class="btn-orange">Agregar adicional</button></form>
+        <div style="font-weight:800;margin:16px 0 8px">Adicionales registrados</div><div id="addonEditList" style="display:flex;flex-direction:column;gap:8px"></div>
       </div>
     </section>
 
-    <!-- 6. VISTA CAJA Y CIERRE DEL DÍA -->
-    <section id="view-cash" class="view-section">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <span style="font-weight:900;">Resumen y Cierre de Caja</span>
-          <button type="button" class="btn-soft" id="btnEditOpening" style="padding:6px 10px; font-size:0.78rem;">Editar Apertura</button>
-        </div>
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <small>APERTURA DE CAJA</small>
-            <div id="kpiOpening">S/ 0.00</div>
-          </div>
-          <div class="kpi-card">
-            <small>VENTAS DEL DÍA</small>
-            <div id="kpiSales" style="color:var(--header-bg);">S/ 0.00</div>
-          </div>
-          <div class="kpi-card" style="grid-column: span 2; background: var(--orange-soft); border-color: #fdba74;">
-            <small style="color:var(--orange-deep);">TOTAL EN CAJA (INICIO + VENTAS)</small>
-            <div id="kpiGrandTotal" style="font-size:1.35rem; color:var(--orange-deep);">S/ 0.00</div>
-          </div>
-        </div>
-
-        <div style="margin-top:12px; display:flex; flex-direction:column; gap:8px;">
-          <label>Efectivo contado físicamente al cierre (S/)</label>
-          <div style="display:flex; gap:8px;">
-            <input type="number" id="inputCountedCash" min="0" step="0.5" placeholder="0.00" />
-            <button type="button" class="btn-orange" id="btnVerifyCash">Verificar</button>
-          </div>
-          <div id="cashDiffBanner" style="font-size:0.86rem; font-weight:800; padding:8px 10px; border-radius:10px; background:var(--bg-sub);"></div>
-        </div>
-
-        <button type="button" class="btn-red" id="btnCloseShift" style="width:100%; margin-top:12px;">Cerrar Día y Reiniciar Turno</button>
-      </div>
-
-      <div class="card">
-        <div style="font-weight:900; margin-bottom:10px;">Historial de Ventas del Día</div>
-        <div id="salesHistoryList" style="display:flex; flex-direction:column; gap:8px;"></div>
-      </div>
-    </section>
+    <section id="view-cash" class="view-section"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span style="font-weight:900">Resumen y Cierre de Caja</span><button type="button" class="btn-soft" id="btnEditOpening" style="padding:6px 10px;font-size:.78rem">Editar Apertura</button></div><div class="kpi-grid"><div class="kpi-card"><small>APERTURA DE CAJA</small><div id="kpiOpening">S/ 0.00</div></div><div class="kpi-card"><small>VENTAS DEL DÍA</small><div id="kpiSales" style="color:var(--header-bg)">S/ 0.00</div></div><div class="kpi-card" style="grid-column:span 2;background:var(--orange-soft);border-color:#b7dec9"><small style="color:var(--orange-deep)">TOTAL EN CAJA (INICIO + VENTAS)</small><div id="kpiGrandTotal" style="font-size:1.35rem;color:var(--orange-deep)">S/ 0.00</div></div></div><div style="margin-top:12px;display:flex;flex-direction:column;gap:8px"><label>Efectivo contado físicamente al cierre (S/)</label><div style="display:flex;gap:8px"><input type="number" id="inputCountedCash" min="0" step="0.5" placeholder="0.00"><button type="button" class="btn-orange" id="btnVerifyCash">Verificar</button></div><div id="cashDiffBanner" style="font-size:.86rem;font-weight:800;padding:8px 10px;border-radius:10px;background:var(--bg-sub)"></div></div><button type="button" class="btn-red" id="btnCloseShift" style="width:100%;margin-top:12px">Cerrar Día y Reiniciar Turno</button></div><div class="card"><div style="font-weight:900;margin-bottom:10px">Historial de Ventas del Día</div><div id="salesHistoryList" style="display:flex;flex-direction:column;gap:8px"></div></div></section>
   </main>
 
-  <!-- MODAL 1: APERTURA DE CAJA AL INICIAR -->
-  <div class="modal-backdrop" id="modalOpening">
-    <div class="modal-box">
-      <div style="font-size:1.1rem; font-weight:900; color:var(--orange-deep);">Apertura de Caja · Don Braulio</div>
-      <p style="font-size:0.85rem; color:var(--text-muted);">Ingresa el monto inicial con el que arranca caja hoy para calcular el cuadre al cierre.</p>
-      <div>
-        <label>Monto de apertura (S/)</label>
-        <input type="number" id="openingAmountInput" min="0" step="0.5" value="0" />
-      </div>
-      <button type="button" class="btn-orange" id="btnConfirmOpening">Iniciar Turno</button>
+  <div class="modal-backdrop" id="modalOpening"><div class="modal-box"><div style="font-size:1.1rem;font-weight:900;color:var(--orange-deep)">Apertura de Caja · Don Braulio</div><p class="muted-note">Ingresa el monto inicial con el que arranca caja hoy para calcular el cuadre al cierre.</p><div><label>Monto de apertura (S/)</label><input type="number" id="openingAmountInput" min="0" step="0.5" value="0"></div><button type="button" class="btn-orange" id="btnConfirmOpening">Iniciar Turno</button></div></div>
+
+  <div class="modal-backdrop" id="modalLlevar"><div class="modal-box"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:1.05rem;font-weight:900;color:var(--red-alert)">Nuevo Pedido Para Llevar</span><button type="button" class="btn-ghost" onclick="closeModal('modalLlevar')" style="padding:5px 10px">✕</button></div><div><label>Apodo del cliente</label><input type="text" id="llevarNicknameInput" placeholder="Ej. Carlitos / Sra. Rosa"></div><button type="button" class="btn-red" id="btnCreateLlevarSlot">Crear y Agregar Comidas</button></div></div>
+
+  <div class="modal-backdrop" id="modalMenuPicker"><div class="modal-box"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:1.05rem;font-weight:900">Elegir de la Carta</span><button type="button" class="btn-ghost" onclick="closeModal('modalMenuPicker')" style="padding:5px 10px">✕</button></div><div class="picker-search-wrap"><input type="text" id="searchMenuInput" placeholder="Buscar plato, hamburguesa o bebida…"></div><div class="cat-tabs"><button type="button" class="cat-tab active" data-cat="all">Todos</button><button type="button" class="cat-tab" data-cat="plato">Platos</button><button type="button" class="cat-tab" data-cat="hamburguesa">Hamburguesas</button><button type="button" class="cat-tab" data-cat="bebida">Bebidas</button></div><div id="pickerList" style="display:flex;flex-direction:column;gap:8px"></div></div></div>
+
+  <div class="modal-backdrop" id="modalCustomizeItem"><div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div id="custItemTitle" style="font-size:1.05rem;font-weight:900">Producto</div><div id="custItemBasePrice" style="font-size:.8rem;color:var(--text-muted)">Precio base: S/ 0.00</div></div><button type="button" class="btn-ghost" onclick="closeModal('modalCustomizeItem')" style="padding:5px 10px">✕</button></div>
+    <div><label>Cantidad del producto</label><input type="number" id="custQty" min="1" step="1" value="1"></div>
+
+    <div id="custPlatoOptions" class="option-section" style="display:none">
+      <div><label>Ensalada</label><div class="chip-group" id="platoSaladChips"><button type="button" class="chip-btn selected" data-val="Con ensalada">Con ensalada</button><button type="button" class="chip-btn" data-val="Sin ensalada">Sin ensalada</button></div></div>
+      <div><label>Presentación (para llevar: bandeja S/0 · táper +S/1)</label><div class="chip-group" id="packChips"><button type="button" class="chip-btn selected" data-val="Mesa (Plato)" data-extra="0">En mesa (plato)</button><button type="button" class="chip-btn" data-val="Llevar en Bandeja" data-extra="0">Llevar: bandeja (S/0)</button><button type="button" class="chip-btn" data-val="Llevar en Táper" data-extra="1">Llevar: táper (+S/1)</button></div></div>
+      <div id="noodleSection" style="display:none"><label>Preparación de tallarín saltado</label><div class="chip-group" id="noodleChips"><button type="button" class="chip-btn selected" data-val="Frito" data-extra="3">Frito (+S/3.00)</button><button type="button" class="chip-btn" data-val="Sancochado" data-extra="0">Sancochado (sin recargo)</button></div></div>
+      <div id="chifaSection" style="display:none"><label>Acompañamientos chifa</label><div style="display:flex;flex-direction:column;gap:8px"><div><div class="muted-note" style="margin-bottom:5px">Wantán</div><div class="chip-group" id="wantanChips"><button type="button" class="chip-btn selected" data-val="Con wantán">Con wantán</button><button type="button" class="chip-btn" data-val="Sin wantán">Sin wantán</button></div></div><div><div class="muted-note" style="margin-bottom:5px">Tamarindo</div><div class="chip-group" id="tamarindoChips"><button type="button" class="chip-btn selected" data-val="Con tamarindo">Con tamarindo</button><button type="button" class="chip-btn" data-val="Sin tamarindo">Sin tamarindo</button></div></div></div></div>
+      <div><label>Adicionales para platos</label><div id="platoAddonOptions" style="display:flex;flex-direction:column;gap:7px"></div></div>
     </div>
-  </div>
 
-  <!-- MODAL 2: CREAR PEDIDO PARA LLEVAR CON APODO -->
-  <div class="modal-backdrop" id="modalLlevar">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:1.05rem; font-weight:900; color:var(--red-alert);">Nuevo Pedido Para Llevar</span>
-        <button type="button" class="btn-ghost" onclick="closeModal('modalLlevar')" style="padding:5px 10px;">✕</button>
-      </div>
-      <div>
-        <label>Apodo del cliente</label>
-        <input type="text" id="llevarNicknameInput" placeholder="Ej. Carlitos / Sra. Rosa" />
-      </div>
-      <button type="button" class="btn-red" id="btnCreateLlevarSlot">Crear y Agregar Comidas</button>
+    <div id="custBurgerOptions" class="option-section" style="display:none">
+      <div><label>Modalidad de consumo</label><div class="chip-group" id="burgerModeChips"><button type="button" class="chip-btn selected" data-val="Para mesa">Para mesa</button><button type="button" class="chip-btn" data-val="Ir comiendo">Ir comiendo</button><button type="button" class="chip-btn" data-val="Para llevar">Para llevar</button></div></div>
+      <div><label>¿Dónde se prepara?</label><div class="chip-group" id="burgerStationChips"><button type="button" class="chip-btn selected-red" data-val="cocina">Cocina adentro</button><button type="button" class="chip-btn" data-val="carretilla">Carretilla (afuera)</button></div></div>
+      <div><label>Ensalada</label><div class="chip-group" id="burgerSaladChips"><button type="button" class="chip-btn selected" data-val="Con ensalada">Con ensalada</button><button type="button" class="chip-btn" data-val="Sin ensalada">Sin ensalada</button></div></div>
+      <div><label>Tipo de papa</label><div class="chip-group" id="burgerPotatoChips"><button type="button" class="chip-btn selected" data-val="Papa frita">Papa frita</button><button type="button" class="chip-btn" data-val="Papas al hilo">Papas al hilo</button></div></div>
+      <div><label>Cremas (selección independiente · sin costo)</label><div class="check-list" id="sauceOptions"><label class="check-option"><input type="checkbox" value="Mayonesa">Mayonesa</label><label class="check-option"><input type="checkbox" value="Kétchup">Kétchup</label><label class="check-option"><input type="checkbox" value="Mostaza">Mostaza</label><label class="check-option"><input type="checkbox" value="Ají">Ají</label><label class="check-option"><input type="checkbox" value="Tártara">Tártara</label></div><label class="check-option" style="margin-top:7px;width:max-content"><input type="checkbox" id="saucesAside">Enviar cremas aparte</label></div>
+      <div><label>Adicionales para hamburguesas</label><div id="burgerAddonOptions" style="display:flex;flex-direction:column;gap:7px"></div></div>
     </div>
-  </div>
 
-  <!-- MODAL 3: SELECCIONAR COMIDA / BEBIDA DE LA CARTA -->
-  <div class="modal-backdrop" id="modalMenuPicker">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:1.05rem; font-weight:900;">Elegir de la Carta</span>
-        <button type="button" class="btn-ghost" onclick="closeModal('modalMenuPicker')" style="padding:5px 10px;">✕</button>
-      </div>
-      <input type="text" id="searchMenuInput" placeholder="Buscar plato, hamburguesa o bebida..." />
-      <div class="cat-tabs">
-        <button type="button" class="cat-tab active" data-cat="all">Todos</button>
-        <button type="button" class="cat-tab" data-cat="plato">Platos</button>
-        <button type="button" class="cat-tab" data-cat="hamburguesa">Hamburguesas</button>
-        <button type="button" class="cat-tab" data-cat="bebida">Bebidas</button>
-      </div>
-      <div id="pickerList" style="display:flex; flex-direction:column; gap:8px;"></div>
-    </div>
-  </div>
+    <div id="custDrinkOptions" class="option-section" style="display:none"><div><label>¿Cómo deseas la bebida?</label><div class="chip-group" id="drinkTempChips"><button type="button" class="chip-btn" data-val="Helada">Helada</button><button type="button" class="chip-btn" data-val="Sin helar">Sin helar</button></div></div></div>
+    <div><label>Nota adicional (opcional)</label><input type="text" id="custExtraNote" placeholder="Ej. Sin cremas / Bien dorado"></div>
+    <button type="button" class="btn-orange" id="btnConfirmAddItem">Agregar al Pedido · S/ 0.00</button>
+  </div></div>
 
-  <!-- MODAL 4: PERSONALIZAR PLATO O HAMBURGUESA -->
-  <div class="modal-backdrop" id="modalCustomizeItem">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <div>
-          <div id="custItemTitle" style="font-size:1.05rem; font-weight:900;">Plato</div>
-          <div id="custItemBasePrice" style="font-size:0.8rem; color:var(--text-muted);">Base: S/ 0.00</div>
-        </div>
-        <button type="button" class="btn-ghost" onclick="closeModal('modalCustomizeItem')" style="padding:5px 10px;">✕</button>
-      </div>
+  <div class="modal-backdrop" id="modalPrecuenta"><div class="modal-box"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:1.05rem;font-weight:900">Precuenta · <span id="precuentaSlotName"></span></span><button type="button" class="btn-ghost" onclick="closeModal('modalPrecuenta')" style="padding:5px 10px">✕</button></div><div id="precuentaLines" style="display:flex;flex-direction:column;gap:6px;font-size:.86rem"></div><div style="display:flex;justify-content:space-between;font-weight:900;font-size:1.1rem;padding-top:8px;border-top:1px solid var(--border)"><span>TOTAL A COBRAR</span><span id="precuentaGrandTotal" style="color:var(--header-bg)">S/ 0.00</span></div><button type="button" class="btn-red" id="btnConfirmPayAndFree">Cobrar y Desocupar Mesa</button></div></div>
 
-      <div>
-        <label>Cantidad</label>
-        <input type="number" id="custQty" min="1" step="1" value="1" />
-      </div>
-
-      <!-- OPCIONES PARA PLATOS -->
-      <div id="custPlatoOptions" style="display:flex; flex-direction:column; gap:12px;">
-        <div>
-          <label>Guarnición / Ensalada</label>
-          <div class="chip-group" id="garnishChips">
-            <button type="button" class="chip-btn selected" data-val="Arroz y papa" data-extra="0">Arroz y papa</button>
-            <button type="button" class="chip-btn" data-val="Solo papa (+S/ 1)" data-extra="1">Solo papa (+S/ 1.00)</button>
-            <button type="button" class="chip-btn" data-val="Solo arroz" data-extra="0">Solo arroz</button>
-            <button type="button" class="chip-btn" data-val="Solo ensalada" data-extra="0">Solo ensalada</button>
-            <button type="button" class="chip-btn" data-val="Sin ensalada" data-extra="0">Sin ensalada</button>
-          </div>
-        </div>
-
-        <div>
-          <label>Presentación (Si es para llevar: Bandeja S/0 · Taper +S/1)</label>
-          <div class="chip-group" id="packChips">
-            <button type="button" class="chip-btn selected" data-val="Mesa (Plato)" data-extra="0">En Mesa (Plato)</button>
-            <button type="button" class="chip-btn" data-val="Llevar en Bandeja" data-extra="0">Llevar: Bandeja (S/ 0)</button>
-            <button type="button" class="chip-btn" data-val="Llevar en Taper (+S/ 1)" data-extra="1">Llevar: Taper (+S/ 1.00)</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- OPCIONES PARA HAMBURGUESAS / SANDWICHES -->
-      <div id="custBurgerOptions" style="display:none; flex-direction:column; gap:12px;">
-        <div>
-          <label>Modalidad de consumo</label>
-          <div class="chip-group" id="burgerModeChips">
-            <button type="button" class="chip-btn selected" data-val="Para Mesa">Para Mesa</button>
-            <button type="button" class="chip-btn" data-val="Ir comiendo">Ir comiendo</button>
-            <button type="button" class="chip-btn" data-val="Para llevar">Para llevar</button>
-          </div>
-        </div>
-
-        <div>
-          <label>¿Dónde se prepara?</label>
-          <div class="chip-group" id="burgerStationChips">
-            <button type="button" class="chip-btn selected" data-val="cocina">Cocina Adentro</button>
-            <button type="button" class="chip-btn" data-val="carretilla">Carretilla (Afuera)</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- OPCIONES PARA BEBIDAS -->
-      <div id="custDrinkOptions" style="display:none; flex-direction:column; gap:8px;">
-        <div>
-          <label>¿Cómo deseas la bebida?</label>
-          <div class="chip-group" id="drinkTempChips">
-            <button type="button" class="chip-btn" data-val="Helada">Helada</button>
-            <button type="button" class="chip-btn" data-val="Sin helar">Sin helar</button>
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <label>Nota adicional (opcional)</label>
-        <input type="text" id="custExtraNote" placeholder="Ej. Sin cremas / Bien dorado" />
-      </div>
-
-      <button type="button" class="btn-orange" id="btnConfirmAddItem">Agregar al Pedido · S/ 0.00</button>
-    </div>
-  </div>
-
-  <!-- MODAL 5: PRECUENTA Y COBRO -->
-  <div class="modal-backdrop" id="modalPrecuenta">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:1.05rem; font-weight:900;">Precuenta · <span id="precuentaSlotName"></span></span>
-        <button type="button" class="btn-ghost" onclick="closeModal('modalPrecuenta')" style="padding:5px 10px;">✕</button>
-      </div>
-      <div id="precuentaLines" style="display:flex; flex-direction:column; gap:6px; font-size:0.86rem;"></div>
-      <div style="display:flex; justify-content:space-between; font-weight:900; font-size:1.1rem; padding-top:8px; border-top:1px solid var(--border);">
-        <span>TOTAL A COBRAR</span>
-        <span id="precuentaGrandTotal" style="color:var(--header-bg);">S/ 0.00</span>
-      </div>
-      <button type="button" class="btn-red" id="btnConfirmPayAndFree">Cobrar y Desocupar Mesa</button>
-    </div>
-  </div>
-
-  <!-- NAVEGACIÓN INFERIOR -->
-  <nav class="bottom-nav">
-    <button class="nav-item active" data-nav="view-tables"><span>Mesas</span></button>
-    <button class="nav-item" data-nav="view-kitchen"><span>Cocina</span></button>
-    <button class="nav-item" data-nav="view-carretilla"><span>Carretilla</span></button>
-    <button class="nav-item" data-nav="view-menu"><span>Carta</span></button>
-    <button class="nav-item" data-nav="view-cash"><span>Caja</span></button>
-  </nav>
+  <nav class="bottom-nav"><button class="nav-item active" data-nav="view-tables"><span>Mesas</span></button><button class="nav-item" data-nav="view-kitchen"><span>Cocina</span></button><button class="nav-item" data-nav="view-carretilla"><span>Carretilla</span></button><button class="nav-item" data-nav="view-menu"><span>Carta</span></button><button class="nav-item" data-nav="view-cash"><span>Caja</span></button></nav>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyCk5wTqtAe7vkElmWxC6uIHLqe4wP_Ik8E",
-      authDomain: "don-braulio-897fd.firebaseapp.com",
-      databaseURL: "https://don-braulio-897fd-default-rtdb.firebaseio.com",
-      projectId: "don-braulio-897fd",
-      storageBucket: "don-braulio-897fd.firebasestorage.app",
-      messagingSenderId: "640002486674",
-      appId: "1:640002486674:web:7e285dc02e4a2de6f5114b",
-      measurementId: "G-VYGPMHBCB5"
-    };
+    const firebaseConfig={apiKey:"AIzaSyCk5wTqtAe7vkElmWxC6uIHLqe4wP_Ik8",authDomain:"don-braulio-897fd.firebaseapp.com",databaseURL:"https://don-braulio-897fd-default-rtdb.firebaseio.com",projectId:"don-braulio-897fd",storageBucket:"don-braulio-897fd.firebasestorage.app",messagingSenderId:"640002486674",appId:"1:640002486674:web:7e285dc02e4a2de6f5114b",measurementId:"G-VYGPMHBCB5"};
+    const app=initializeApp(firebaseConfig),db=getDatabase(app),dbRef=ref(db,"donBraulio/salonV2");
+    const LOCAL_KEY="don_braulio_salon_v2";
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    const dbRef = ref(db, "donBraulio/salonV2");
-
-    const LOCAL_KEY = "don_braulio_salon_v2";
-
-    const DEFAULT_MENU = [
-      { id: "p1", name: "Pollada Broster", cat: "plato", price: 14.0, freeTray: true },
-      { id: "p2", name: "Milanesa de Pollo", cat: "plato", price: 16.0, freeTray: false },
-      { id: "p3", name: "Pollo a la Plancha", cat: "plato", price: 16.0, freeTray: false },
-      { id: "p4", name: "Chicharrón de Pollo", cat: "plato", price: 19.0, freeTray: false },
-      { id: "p5", name: "Arroz Chaufa de Pollo", cat: "plato", price: 15.0, freeTray: false },
-      { id: "p6", name: "Arroz Chaufa de Carne", cat: "plato", price: 17.0, freeTray: false },
-      { id: "p7", name: "Arroz Chaufa Especial", cat: "plato", price: 18.0, freeTray: false },
-      { id: "p8", name: "Tallarín Saltado Chino de Pollo", cat: "plato", price: 16.0, freeTray: false },
-      { id: "p9", name: "Tallarín Saltado Chino de Carne", cat: "plato", price: 18.0, freeTray: false },
-      { id: "p10", name: "Tallarín Saltado Criollo de Pollo", cat: "plato", price: 18.0, freeTray: false },
-      { id: "p11", name: "Tallarín Saltado Criollo de Carne", cat: "plato", price: 19.0, freeTray: false },
-      { id: "p12", name: "Aeropuerto", cat: "plato", price: 17.0, freeTray: false },
-      { id: "p13", name: "Combinado Oriental", cat: "plato", price: 19.0, freeTray: false },
-      { id: "p14", name: "Mostrito", cat: "plato", price: 19.0, freeTray: false },
-      { id: "p15", name: "Pollo Saltado", cat: "plato", price: 15.0, freeTray: false },
-      { id: "p16", name: "Lomo / Carne Saltada", cat: "plato", price: 17.0, freeTray: false },
-      { id: "p17", name: "Mollejita a la Parrilla", cat: "plato", price: 15.0, freeTray: false },
-      { id: "p18", name: "Mollejita Saltada", cat: "plato", price: 15.0, freeTray: false },
-      { id: "p19", name: "Arroz a la Cubana", cat: "plato", price: 9.0, freeTray: false },
-      { id: "p20", name: "Salchipapa", cat: "plato", price: 8.0, freeTray: true },
-      { id: "h1", name: "Sandwich de Pollo Deshilachado", cat: "hamburguesa", price: 6.0 },
-      { id: "h2", name: "Hamburguesa de Carne", cat: "hamburguesa", price: 6.0 },
-      { id: "h3", name: "Sandwich de Chorizo", cat: "hamburguesa", price: 7.0 },
-      { id: "h4", name: "Sandwich Royal", cat: "hamburguesa", price: 7.0 },
-      { id: "h5", name: "Sandwich Mixto", cat: "hamburguesa", price: 9.5 },
-      { id: "h6", name: "Sandwich de Filete de Pollo", cat: "hamburguesa", price: 12.0 },
-      { id: "b1", name: "Vaso de Chicha Morada", cat: "bebida", price: 1.5 },
-      { id: "b2", name: "Jarra de Chicha Morada", cat: "bebida", price: 6.0 },
-      { id: "b3", name: "Infusiones", cat: "bebida", price: 2.5 },
-      { id: "b4", name: "Gaseosa Personal", cat: "bebida", price: 3.5 },
-      { id: "b5", name: "Agua 650 ml", cat: "bebida", price: 1.50 },
-      { id: "b6", name: "Agua con gas 650 ml", cat: "bebida", price: 2.00 },
-      { id: "b7", name: "Sporade", cat: "bebida", price: 2.50 },
-      { id: "b8", name: "Guaraná 450 ml", cat: "bebida", price: 2.50 },
-      { id: "b9", name: "Coca-Cola 650 ml", cat: "bebida", price: 3.50 },
-      { id: "b10", name: "Inca Kola 650 ml", cat: "bebida", price: 3.50 },
-      { id: "b11", name: "Pepsi Jumbo 650 ml", cat: "bebida", price: 3.50 },
-      { id: "b12", name: "Gordita", cat: "bebida", price: 5.00 },
-      { id: "b13", name: "Concordia", cat: "bebida", price: 2.50 },
-      { id: "b14", name: "Sprite", cat: "bebida", price: 3.00 },
-      { id: "b15", name: "Fanta", cat: "bebida", price: 3.00 },
-      { id: "b16", name: "Inca Kola 1 L", cat: "bebida", price: 6.00 },
-      { id: "b17", name: "Coca-Cola 1 L", cat: "bebida", price: 6.00 },
-      { id: "b18", name: "Guaraná 2 L", cat: "bebida", price: 8.00 },
-      { id: "b19", name: "Inca Kola 2 L", cat: "bebida", price: 8.50 },
-      { id: "b20", name: "Coca-Cola 2 L", cat: "bebida", price: 8.50 },
-      { id: "b21", name: "Inca Kola 3 L", cat: "bebida", price: 15.00 },
-      { id: "b22", name: "Coca-Cola 3 L", cat: "bebida", price: 15.00 },
-      { id: "b23", name: "Volt 300 ml", cat: "bebida", price: 2.50 }
+    const DEFAULT_MENU=[
+      {id:"p1",name:"Pollada Broster",cat:"plato",price:14,freeTray:true},{id:"p2",name:"Milanesa de Pollo",cat:"plato",price:16,freeTray:false},{id:"p3",name:"Pollo a la Plancha",cat:"plato",price:16,freeTray:false},{id:"p4",name:"Chicharrón de Pollo",cat:"plato",price:19,freeTray:false},{id:"p5",name:"Arroz Chaufa de Pollo",cat:"plato",price:15,freeTray:false},{id:"p6",name:"Arroz Chaufa de Carne",cat:"plato",price:17,freeTray:false},{id:"p7",name:"Arroz Chaufa Especial",cat:"plato",price:18,freeTray:false},{id:"p8",name:"Tallarín Saltado Chino de Pollo",cat:"plato",price:16,freeTray:false},{id:"p9",name:"Tallarín Saltado Chino de Carne",cat:"plato",price:18,freeTray:false},{id:"p10",name:"Tallarín Saltado Criollo de Pollo",cat:"plato",price:18,freeTray:false},{id:"p11",name:"Tallarín Saltado Criollo de Carne",cat:"plato",price:19,freeTray:false},{id:"p12",name:"Aeropuerto",cat:"plato",price:17,freeTray:false},{id:"p13",name:"Combinado Oriental",cat:"plato",price:19,freeTray:false},{id:"p14",name:"Mostrito",cat:"plato",price:19,freeTray:false},{id:"p15",name:"Pollo Saltado",cat:"plato",price:15,freeTray:false},{id:"p16",name:"Lomo / Carne Saltada",cat:"plato",price:17,freeTray:false},{id:"p17",name:"Mollejita a la Parrilla",cat:"plato",price:15,freeTray:false},{id:"p18",name:"Mollejita Saltada",cat:"plato",price:15,freeTray:false},{id:"p19",name:"Arroz a la Cubana",cat:"plato",price:9,freeTray:false},{id:"p20",name:"Salchipapa",cat:"plato",price:8,freeTray:true},
+      {id:"h1",name:"Sandwich de Pollo Deshilachado",cat:"hamburguesa",price:6},{id:"h2",name:"Hamburguesa de Carne",cat:"hamburguesa",price:6},{id:"h3",name:"Sandwich de Chorizo",cat:"hamburguesa",price:7},{id:"h4",name:"Sandwich Royal",cat:"hamburguesa",price:7},{id:"h5",name:"Sandwich Mixto",cat:"hamburguesa",price:9.5},{id:"h6",name:"Sandwich de Filete de Pollo",cat:"hamburguesa",price:12},
+      {id:"b1",name:"Vaso de Chicha Morada",cat:"bebida",price:1.5},{id:"b2",name:"Jarra de Chicha Morada",cat:"bebida",price:6},{id:"b3",name:"Infusiones",cat:"bebida",price:2.5},{id:"b4",name:"Gaseosa Personal",cat:"bebida",price:3.5},{id:"b5",name:"Agua 650 ml",cat:"bebida",price:1.5},{id:"b6",name:"Agua con gas 650 ml",cat:"bebida",price:2},{id:"b7",name:"Sporade",cat:"bebida",price:2.5},{id:"b8",name:"Guaraná 450 ml",cat:"bebida",price:2.5},{id:"b9",name:"Coca-Cola 650 ml",cat:"bebida",price:3.5},{id:"b10",name:"Inca Kola 650 ml",cat:"bebida",price:3.5},{id:"b11",name:"Pepsi Jumbo 650 ml",cat:"bebida",price:3.5},{id:"b12",name:"Gordita",cat:"bebida",price:5},{id:"b13",name:"Concordia",cat:"bebida",price:2.5},{id:"b14",name:"Sprite",cat:"bebida",price:3},{id:"b15",name:"Fanta",cat:"bebida",price:3},{id:"b16",name:"Inca Kola 1 L",cat:"bebida",price:6},{id:"b17",name:"Coca-Cola 1 L",cat:"bebida",price:6},{id:"b18",name:"Guaraná 2 L",cat:"bebida",price:8},{id:"b19",name:"Inca Kola 2 L",cat:"bebida",price:8.5},{id:"b20",name:"Coca-Cola 2 L",cat:"bebida",price:8.5},{id:"b21",name:"Inca Kola 3 L",cat:"bebida",price:15},{id:"b22",name:"Coca-Cola 3 L",cat:"bebida",price:15},{id:"b23",name:"Volt 300 ml",cat:"bebida",price:2.5}
     ];
+    // Precios iniciales de los adicionales: se pueden cambiar en Carta.
+    const DEFAULT_ADDONS=[
+      {id:"ab1",name:"Pollo",cat:"hamburguesa",price:2},{id:"ab2",name:"Carne",cat:"hamburguesa",price:2},{id:"ab3",name:"Chorizo",cat:"hamburguesa",price:2},{id:"ab4",name:"Huevo",cat:"hamburguesa",price:1},
+      {id:"ap1",name:"Huevo frito",cat:"plato",price:1},{id:"ap2",name:"Huevo a la inglesa",cat:"plato",price:1},{id:"ap3",name:"Plátano frito",cat:"plato",price:1}
+    ];
+    function buildInitialSlots(){return Array.from({length:9},(_,i)=>({id:`mesa_${i+1}`,name:`MESA ${i+1}`,type:"mesa",openedAt:null,items:[]}));}
+    function normalizeState(raw){
+      const savedMenu=Array.isArray(raw?.menu)?raw.menu:[];const known=new Set(savedMenu.map(x=>x.id));
+      const savedAddons=Array.isArray(raw?.addons)?raw.addons:[];const knownAddon=new Set(savedAddons.map(x=>x.id));
+      return {cashOpened:Boolean(raw?.cashOpened),openingAmount:Number(raw?.openingAmount||0),countedAmount:Number(raw?.countedAmount||0),menu:[...savedMenu,...DEFAULT_MENU.filter(x=>!known.has(x.id))],addons:[...savedAddons,...DEFAULT_ADDONS.filter(x=>!knownAddon.has(x.id))],slots:Array.isArray(raw?.slots)&&raw.slots.length?raw.slots:buildInitialSlots(),salesHistory:Array.isArray(raw?.salesHistory)?raw.salesHistory:[]};
+    }
+    let state;try{state=normalizeState(JSON.parse(localStorage.getItem(LOCAL_KEY)||"null"));}catch{state=normalizeState(null);}
+    let selectedSlotId=null,pickerCat="all",customizingProduct=null;
+    const $=id=>document.getElementById(id);
+    function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+    function money(n){return `S/ ${Number(n||0).toFixed(2)}`;}
+    function slotTotal(slot){return (slot.items||[]).reduce((s,it)=>s+Number(it.unitFinal||0)*Number(it.qty||0),0);}
+    function minsSince(iso){if(!iso)return 0;return Math.max(0,Math.floor((Date.now()-new Date(iso).getTime())/60000));}
+    function saveState(){localStorage.setItem(LOCAL_KEY,JSON.stringify(state));set(dbRef,state).then(()=>$('syncBadge').textContent="En vivo").catch(()=>$('syncBadge').textContent="Solo local");}
+    onValue(dbRef,snap=>{const val=snap.val();$('syncBadge').textContent="En vivo";if(val){state=normalizeState(val);localStorage.setItem(LOCAL_KEY,JSON.stringify(state));renderAll();}else{set(dbRef,state).catch(()=>$('syncBadge').textContent="Solo local");}},()=>{$('syncBadge').textContent="Solo local";});
 
-    function buildInitialSlots() {
-      const slots = [];
-      for (let i = 1; i <= 9; i++) {
-        slots.push({ id: `mesa_${i}`, name: `MESA ${i}`, type: "mesa", openedAt: null, items: [] });
+    window.closeModal=id=>$(id).classList.remove("open");function openModal(id){$(id).classList.add("open");}
+    function checkOpeningPrompt(){if(!state.cashOpened){$('openingAmountInput').value=state.openingAmount||0;openModal("modalOpening");}}
+    $('btnConfirmOpening').addEventListener("click",()=>{state.openingAmount=Math.max(0,parseFloat($('openingAmountInput').value)||0);state.cashOpened=true;saveState();closeModal("modalOpening");renderAll();});
+    $('btnEditOpening').addEventListener("click",()=>{$('openingAmountInput').value=state.openingAmount;openModal("modalOpening");});
+
+    function switchView(viewId){document.querySelectorAll(".view-section").forEach(v=>v.classList.remove("active"));$(viewId).classList.add("active");document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.nav===viewId||(viewId==="view-table-detail"&&n.dataset.nav==="view-tables")));const title=$('headerTitle'),sub=$('headerSub');const slot=state.slots.find(s=>s.id===selectedSlotId);const labels={"view-tables":["DON BRAULIO · SALÓN","Mesas 1 a 9 y pedidos para llevar"],"view-table-detail":[slot?`DON BRAULIO · ${slot.name}`:"DETALLE DE MESA",slot?.type==="llevar"?"Pedido para llevar":"Comanda en salón"],"view-kitchen":["DON BRAULIO · COCINA","Platos y pedidos preparados adentro"],"view-carretilla":["DON BRAULIO · CARRETILLA","Hamburguesas y sándwiches de afuera"],"view-menu":["DON BRAULIO · CARTA","Edita productos, precios y adicionales"],"view-cash":["DON BRAULIO · CAJA","Historial de ventas y cierre del día"]};[title.textContent,sub.textContent]=labels[viewId]||labels["view-tables"];}
+    document.querySelectorAll(".nav-item").forEach(btn=>btn.addEventListener("click",()=>{switchView(btn.dataset.nav);renderAll();}));
+
+    function renderTablesGrid(){ $('tablesGrid').innerHTML=state.slots.map(slot=>{const items=slot.items||[],occupied=items.length>0||slot.type==="llevar",total=slotTotal(slot),mins=minsSince(slot.openedAt);if(!occupied)return `<button type="button" class="table-tile free" onclick="openSlotDetail('${escapeHtml(slot.id)}')"><div class="tile-name">${escapeHtml(slot.name)}</div><div class="tile-status">DESOCUPADA</div></button>`;return `<button type="button" class="table-tile occupied" onclick="openSlotDetail('${escapeHtml(slot.id)}')"><div class="tile-name">${escapeHtml(slot.name)}</div><div class="tile-tag">${slot.type==="llevar"?"🛍️ PARA LLEVAR":"OCUPADA"}</div><div class="tile-meta"><span>⏱️ ${mins}m (${items.length})</span><span class="tile-price">${money(total)}</span></div></button>`;}).join("");}
+    window.openSlotDetail=id=>{selectedSlotId=id;switchView("view-table-detail");renderTableDetail();};
+    $('btnBackToTables').addEventListener("click",()=>{selectedSlotId=null;switchView("view-tables");renderTablesGrid();});
+    $('btnOpenLlevarModal').addEventListener("click",()=>{$('llevarNicknameInput').value="";openModal("modalLlevar");});
+    $('btnCreateLlevarSlot').addEventListener("click",()=>{const nick=$('llevarNicknameInput').value.trim();if(!nick){alert("Escribe un apodo para identificar el pedido.");return;}const id="llevar_"+Date.now();state.slots.push({id,name:nick.toUpperCase(),type:"llevar",openedAt:new Date().toISOString(),items:[]});saveState();closeModal("modalLlevar");openSlotDetail(id);openMenuPicker();});
+
+    function renderTableDetail(){const slot=state.slots.find(s=>s.id===selectedSlotId);if(!slot)return;const items=slot.items||[];$('tableDetailTimer').textContent=slot.openedAt?`Tiempo: ${minsSince(slot.openedAt)} min`:"Mesa vacía";$('tablePrecuentaTotal').textContent=money(slotTotal(slot));if(!items.length){$('tableItemsList').innerHTML='<div class="card empty-msg">Esta mesa aún no tiene pedidos.<br>Presiona <strong>+ Nueva Orden</strong> abajo para agregar comidas.</div>';return;}$('tableItemsList').innerHTML=items.map((it,idx)=>{const sub=Number(it.unitFinal||0)*Number(it.qty||0),station=it.cat==="bebida"?"":`<span class="station-pill ${it.station==="carretilla"?"station-carretilla":"station-cocina"}">${it.station==="carretilla"?"CARRETILLA":"COCINA"}</span>`;return `<div class="order-item-card"><div class="qty-strip">${it.qty}</div><div class="item-body"><div class="item-top-line"><span>${escapeHtml(it.name)}</span><span>${money(sub)}</span></div><div class="item-notes">PU: ${money(it.basePrice)} + Adic.: ${money(it.extraUnit)} · ${escapeHtml(it.details||"")}</div>${station}</div><button type="button" class="item-del-btn" onclick="removeSlotItem(${idx})">✕</button></div>`;}).join("");}
+    window.removeSlotItem=idx=>{const slot=state.slots.find(s=>s.id===selectedSlotId);if(!slot)return;slot.items.splice(idx,1);if(!slot.items.length&&slot.type==="mesa")slot.openedAt=null;saveState();renderAll();};
+
+    function openMenuPicker(){$('searchMenuInput').value="";pickerCat="all";document.querySelectorAll(".cat-tab").forEach(t=>t.classList.toggle("active",t.dataset.cat==="all"));renderPickerList();openModal("modalMenuPicker");}
+    $('btnOpenNewOrder').addEventListener("click",openMenuPicker);$('searchMenuInput').addEventListener("input",renderPickerList);
+    document.querySelectorAll(".cat-tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".cat-tab").forEach(t=>t.classList.remove("active"));tab.classList.add("active");pickerCat=tab.dataset.cat;renderPickerList();}));
+    function normalizeSearchText(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();}
+    function renderPickerList(){const q=normalizeSearchText($('searchMenuInput').value);const filtered=state.menu.filter(m=>(pickerCat==="all"||m.cat===pickerCat)&&(!q||normalizeSearchText(m.name).includes(q))).sort((a,b)=>{if(!q)return a.name.localeCompare(b.name,"es");const an=normalizeSearchText(a.name),bn=normalizeSearchText(b.name);return (an.startsWith(q)?0:1)-(bn.startsWith(q)?0:1)||a.name.localeCompare(b.name,"es");});$('pickerList').innerHTML=filtered.length?filtered.map(m=>`<button type="button" class="menu-pick-item" onclick="startCustomizeItem('${escapeHtml(m.id)}')"><div><strong>${escapeHtml(m.name)}</strong><div style="font-size:.74rem;color:var(--text-muted);text-transform:uppercase">${escapeHtml(m.cat)}</div></div><strong style="color:var(--header-bg);font-size:.95rem">${money(m.price)}</strong></button>`).join(""):'<div class="card empty-msg">No se encontraron productos. Prueba con otra palabra.</div>';}
+
+    function setupChipGroup(id,red=false){const el=$(id);el.querySelectorAll(".chip-btn").forEach(btn=>btn.addEventListener("click",()=>{el.querySelectorAll(".chip-btn").forEach(b=>b.classList.remove("selected","selected-red"));btn.classList.add(red?"selected-red":"selected");updateCustomizePreviewPrice();}));}
+    setupChipGroup("platoSaladChips");setupChipGroup("packChips");setupChipGroup("noodleChips");setupChipGroup("wantanChips");setupChipGroup("tamarindoChips");setupChipGroup("burgerModeChips");setupChipGroup("burgerStationChips",true);setupChipGroup("burgerSaladChips");setupChipGroup("burgerPotatoChips");setupChipGroup("drinkTempChips");
+    $('custQty').addEventListener("input",updateCustomizePreviewPrice);$('custExtraNote').addEventListener("input",updateCustomizePreviewPrice);$('sauceOptions').addEventListener("change",updateCustomizePreviewPrice);$('saucesAside').addEventListener("change",updateCustomizePreviewPrice);
+    function selectedChip(group){return document.querySelector(`#${group} .chip-btn.selected`);}
+    function renderAddonOptions(productCat){const addons=state.addons.filter(a=>a.cat===productCat||a.cat==="ambos");const target=$(productCat==="plato"?"platoAddonOptions":"burgerAddonOptions");target.innerHTML=addons.length?addons.map(a=>`<div class="addon-row"><div><strong>${escapeHtml(a.name)}</strong><small>${money(a.price)} por unidad</small></div><input type="number" min="0" max="20" step="1" value="0" data-addon-id="${escapeHtml(a.id)}" aria-label="Cantidad de ${escapeHtml(a.name)}"></div>`).join(""):'<div class="muted-note">No hay adicionales registrados para esta categoría. Puedes agregarlos desde Carta.</div>';target.querySelectorAll("input").forEach(i=>i.addEventListener("input",updateCustomizePreviewPrice));}
+    function startCustomizeItem(prodId){const prod=state.menu.find(m=>m.id===prodId),slot=state.slots.find(s=>s.id===selectedSlotId);if(!prod||!slot)return;customizingProduct=prod;closeModal("modalMenuPicker");$('custItemTitle').textContent=prod.name;$('custItemBasePrice').textContent=`Precio base: ${money(prod.price)}`;$('custQty').value=1;$('custExtraNote').value="";
+      $('custPlatoOptions').style.display=prod.cat==="plato"?"flex":"none";$('custBurgerOptions').style.display=prod.cat==="hamburguesa"?"flex":"none";$('custDrinkOptions').style.display=prod.cat==="bebida"?"flex":"none";
+      // Restablecer opciones para no heredar elecciones del producto anterior.
+      document.querySelectorAll("#platoSaladChips .chip-btn").forEach((b,i)=>b.classList.toggle("selected",i===0));
+      document.querySelectorAll("#packChips .chip-btn").forEach((b,i)=>b.classList.toggle("selected",false));
+      if(slot.type==="llevar"){const free=Boolean(prod.freeTray)||/pollada|salchipapa/i.test(prod.name);document.querySelectorAll("#packChips .chip-btn")[free?1:2].classList.add("selected");}else document.querySelector("#packChips .chip-btn").classList.add("selected");
+      const isNoodle=/tallar[ií]n/i.test(prod.name);$('noodleSection').style.display=prod.cat==="plato"&&isNoodle?"block":"none";document.querySelectorAll("#noodleChips .chip-btn").forEach((b,i)=>b.classList.toggle("selected",i===0));
+      const isChifa=/chaufa|chino|aeropuerto|oriental|want[aá]n/i.test(normalizeSearchText(prod.name));$('chifaSection').style.display=prod.cat==="plato"&&isChifa?"block":"none";["wantanChips","tamarindoChips"].forEach(id=>document.querySelectorAll(`#${id} .chip-btn`).forEach((b,i)=>b.classList.toggle("selected",i===0)));
+      if(prod.cat==="plato")renderAddonOptions("plato");
+      if(prod.cat==="hamburguesa"){
+        document.querySelectorAll("#burgerModeChips .chip-btn").forEach((b,i)=>b.classList.toggle("selected",i===(slot.type==="llevar"?2:0)));
+        document.querySelectorAll("#burgerStationChips .chip-btn").forEach((b,i)=>b.classList.toggle("selected-red",i===0));
+        document.querySelectorAll("#burgerSaladChips .chip-btn").forEach((b,i)=>b.classList.toggle("selected",i===0));document.querySelectorAll("#burgerPotatoChips .chip-btn").forEach((b,i)=>b.classList.toggle("selected",i===0));
+        document.querySelectorAll("#sauceOptions input").forEach(c=>c.checked=false);$('saucesAside').checked=false;renderAddonOptions("hamburguesa");
       }
-      return slots;
+      document.querySelectorAll("#drinkTempChips .chip-btn").forEach(b=>b.classList.remove("selected"));updateCustomizePreviewPrice();openModal("modalCustomizeItem");
     }
-
-    function normalizeState(raw) {
-      return {
-        cashOpened: Boolean(raw?.cashOpened),
-        openingAmount: Number(raw?.openingAmount || 0),
-        countedAmount: Number(raw?.countedAmount || 0),
-        menu: (() => {
-          const savedMenu = Array.isArray(raw?.menu) && raw.menu.length ? raw.menu : [];
-          if (!savedMenu.length) return structuredClone(DEFAULT_MENU);
-          const savedIds = new Set(savedMenu.map((item) => item.id));
-          const missingDefaults = DEFAULT_MENU.filter((item) => !savedIds.has(item.id));
-          return [...savedMenu, ...missingDefaults];
-        })(),
-        slots: Array.isArray(raw?.slots) && raw.slots.length ? raw.slots : buildInitialSlots(),
-        salesHistory: Array.isArray(raw?.salesHistory) ? raw.salesHistory : []
-      };
+    window.startCustomizeItem=startCustomizeItem;
+    function getSelectedAddons(containerId){const result=[];$(containerId).querySelectorAll("input[data-addon-id]").forEach(input=>{const qty=Math.max(0,Math.min(20,parseInt(input.value,10)||0));if(!qty)return;const addon=state.addons.find(a=>a.id===input.dataset.addonId);if(addon)result.push({id:addon.id,name:addon.name,qty,unitPrice:Number(addon.price)||0,total:qty*(Number(addon.price)||0)});});return result;}
+    function getCustomizeCalculated(){const qty=Math.max(1,Math.min(99,parseInt($('custQty').value,10)||1)),base=Number(customizingProduct?.price||0);let extra=0,parts=[],station="cocina",extras=[];
+      if(customizingProduct?.cat==="plato"){
+        const salad=selectedChip("platoSaladChips"),pack=selectedChip("packChips");if(salad)parts.push(salad.dataset.val);if(pack)parts.push(pack.dataset.val);extra+=Number(pack?.dataset.extra||0);
+        if($('noodleSection').style.display!=="none"){const noodle=selectedChip("noodleChips");if(noodle){parts.push(`Preparación: ${noodle.dataset.val}`);extra+=Number(noodle.dataset.extra||0);}}
+        if($('chifaSection').style.display!=="none"){const w=selectedChip("wantanChips"),t=selectedChip("tamarindoChips");if(w)parts.push(w.dataset.val);if(t)parts.push(t.dataset.val);}
+        extras=getSelectedAddons("platoAddonOptions");
+      }else if(customizingProduct?.cat==="hamburguesa"){
+        const mode=selectedChip("burgerModeChips"),salad=selectedChip("burgerSaladChips"),potato=selectedChip("burgerPotatoChips"),stationChip=document.querySelector("#burgerStationChips .chip-btn.selected-red");if(mode)parts.push(mode.dataset.val);if(salad)parts.push(salad.dataset.val);if(potato)parts.push(potato.dataset.val);station=stationChip?.dataset.val||"cocina";
+        const sauces=[...$('sauceOptions').querySelectorAll("input:checked")].map(c=>c.value);if(sauces.length)parts.push(`Cremas: ${sauces.join(", ")}${$('saucesAside').checked?" (aparte)":""}`);else parts.push("Cremas según preparación habitual");
+        extras=getSelectedAddons("burgerAddonOptions");
+      }else{const temp=selectedChip("drinkTempChips");if(temp)parts.push(temp.dataset.val);else parts.push("Temperatura sin especificar");}
+      if(extras.length){extra+=extras.reduce((s,a)=>s+a.total,0);parts.push(`Adicionales: ${extras.map(a=>`${a.name} x${a.qty}`).join(", ")}`);}
+      const note=$('custExtraNote').value.trim();if(note)parts.push(note);const unitFinal=base+extra;return{qty,base,extra,unitFinal,total:unitFinal*qty,details:parts.join(" · "),station,extras};
     }
-
-    let state = normalizeState(JSON.parse(localStorage.getItem(LOCAL_KEY)));
-    let selectedSlotId = null;
-    let pickerCat = "all";
-    let customizingProduct = null;
-
-    function money(n) {
-      return `S/ ${Number(n || 0).toFixed(2)}`;
-    }
-
-    function slotTotal(slot) {
-      return (slot.items || []).reduce((s, it) => s + Number(it.unitFinal || 0) * Number(it.qty || 0), 0);
-    }
-
-    function minsSince(iso) {
-      if (!iso) return 0;
-      return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
-    }
-
-    function saveState() {
-      localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
-      set(dbRef, state).catch(() => {
-        document.getElementById("syncBadge").textContent = "Local";
-      });
-    }
-
-    onValue(dbRef, (snap) => {
-      document.getElementById("syncBadge").textContent = "En vivo";
-      const val = snap.val();
-      if (val) {
-        state = normalizeState(val);
-        localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
-        renderAll();
-      } else {
-        set(dbRef, state).catch(() => {});
-      }
-    });
-
-    window.closeModal = function(id) {
-      document.getElementById(id).classList.remove("open");
-    };
-
-    function openModal(id) {
-      document.getElementById(id).classList.add("open");
-    }
-
-    // APERTURA DE CAJA
-    function checkOpeningPrompt() {
-      if (!state.cashOpened) {
-        document.getElementById("openingAmountInput").value = state.openingAmount || 0;
-        openModal("modalOpening");
-      }
-    }
-
-    document.getElementById("btnConfirmOpening").addEventListener("click", () => {
-      state.openingAmount = parseFloat(document.getElementById("openingAmountInput").value) || 0;
-      state.cashOpened = true;
-      saveState();
-      closeModal("modalOpening");
-      renderAll();
-    });
-
-    document.getElementById("btnEditOpening").addEventListener("click", () => {
-      document.getElementById("openingAmountInput").value = state.openingAmount;
-      openModal("modalOpening");
-    });
-
-    // NAVEGACIÓN
-    function switchView(viewId) {
-      document.querySelectorAll(".view-section").forEach((v) => v.classList.remove("active"));
-      document.getElementById(viewId).classList.add("active");
-
-      document.querySelectorAll(".nav-item").forEach((n) => {
-        n.classList.toggle("active", n.dataset.nav === viewId || (viewId === "view-table-detail" && n.dataset.nav === "view-tables"));
-      });
-
-      const titleEl = document.getElementById("headerTitle");
-      const subEl = document.getElementById("headerSub");
-      if (viewId === "view-tables") {
-        titleEl.textContent = "DON BRAULIO · SALÓN";
-        subEl.textContent = "Mesas 1 a 9 y pedidos para llevar";
-      } else if (viewId === "view-table-detail") {
-        const slot = state.slots.find((s) => s.id === selectedSlotId);
-        titleEl.textContent = slot ? `DON BRAULIO · ${slot.name}` : "DETALLE DE MESA";
-        subEl.textContent = slot?.type === "llevar" ? "Pedido Para Llevar" : "Comanda en Salón";
-      } else if (viewId === "view-kitchen") {
-        titleEl.textContent = "DON BRAULIO · COCINA";
-        subEl.textContent = "Platos y hamburguesas de cocina adentro";
-      } else if (viewId === "view-carretilla") {
-        titleEl.textContent = "DON BRAULIO · CARRETILLA";
-        subEl.textContent = "Hamburguesas y sándwiches de afuera";
-      } else if (viewId === "view-menu") {
-        titleEl.textContent = "DON BRAULIO · CARTA";
-        subEl.textContent = "Edita precios o agrega platos y bebidas";
-      } else if (viewId === "view-cash") {
-        titleEl.textContent = "DON BRAULIO · CAJA";
-        subEl.textContent = "Historial de ventas y cierre del día";
-      }
-    }
-
-    document.querySelectorAll(".nav-item").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        switchView(btn.dataset.nav);
-        renderAll();
-      });
-    });
-
-    // RENDER MESAS (2 COLUMNAS CONSECUTIVAS)
-    function renderTablesGrid() {
-      const grid = document.getElementById("tablesGrid");
-      grid.innerHTML = state.slots.map((slot) => {
-        const items = slot.items || [];
-        const isOccupied = items.length > 0 || slot.type === "llevar";
-        const total = slotTotal(slot);
-        const mins = minsSince(slot.openedAt);
-
-        if (!isOccupied) {
-          return `
-            <button type="button" class="table-tile free" onclick="openSlotDetail('${slot.id}')">
-              <div class="tile-name">${slot.name}</div>
-              <div class="tile-status">DESOCUPADA</div>
-            </button>
-          `;
-        }
-
-        return `
-          <button type="button" class="table-tile occupied" onclick="openSlotDetail('${slot.id}')">
-            <div class="tile-name">${slot.name}</div>
-            <div class="tile-tag">${slot.type === "llevar" ? "🛍️ PARA LLEVAR" : "OCUPADA"}</div>
-            <div class="tile-meta">
-              <span>⏱️ ${mins}m (${items.length})</span>
-              <span class="tile-price">${money(total)}</span>
-            </div>
-          </button>
-        `;
-      }).join("");
-    }
-
-    window.openSlotDetail = function(slotId) {
-      selectedSlotId = slotId;
-      switchView("view-table-detail");
-      renderTableDetail();
-    };
-
-    document.getElementById("btnBackToTables").addEventListener("click", () => {
-      selectedSlotId = null;
-      switchView("view-tables");
-      renderTablesGrid();
-    });
-
-    // CREAR LLEVAR CON APODO
-    document.getElementById("btnOpenLlevarModal").addEventListener("click", () => {
-      document.getElementById("llevarNicknameInput").value = "";
-      openModal("modalLlevar");
-    });
-
-    document.getElementById("btnCreateLlevarSlot").addEventListener("click", () => {
-      const nick = document.getElementById("llevarNicknameInput").value.trim();
-      if (!nick) return;
-      const newId = "llevar_" + Date.now();
-      state.slots.push({
-        id: newId,
-        name: nick.toUpperCase(),
-        type: "llevar",
-        openedAt: new Date().toISOString(),
-        items: []
-      });
-      saveState();
-      closeModal("modalLlevar");
-      openSlotDetail(newId);
-      openMenuPicker();
-    });
-
-    // DETALLE DE MESA
-    function renderTableDetail() {
-      const slot = state.slots.find((s) => s.id === selectedSlotId);
-      if (!slot) return;
-
-      const items = slot.items || [];
-      document.getElementById("tableDetailTimer").textContent = slot.openedAt ? `Tiempo: ${minsSince(slot.openedAt)} min` : "Mesa vacía";
-      document.getElementById("tablePrecuentaTotal").textContent = money(slotTotal(slot));
-
-      const wrap = document.getElementById("tableItemsList");
-      if (!items.length) {
-        wrap.innerHTML = `<div class="card empty-msg">Esta mesa aún no tiene pedidos.<br/>Presiona <strong>+ Nueva Orden</strong> abajo para agregar comidas.</div>`;
-        return;
-      }
-
-      wrap.innerHTML = items.map((it, idx) => {
-        const sub = it.unitFinal * it.qty;
-        const stationBadge = it.cat === "bebida"
-          ? ""
-          : `<span class="station-pill ${it.station === "carretilla" ? "station-carretilla" : "station-cocina"}">${it.station === "carretilla" ? "CARRETILLA" : "COCINA"}</span>`;
-
-        return `
-          <div class="order-item-card">
-            <div class="qty-strip">${it.qty}</div>
-            <div class="item-body">
-              <div class="item-top-line">
-                <span>${it.name}</span>
-                <span>${money(sub)}</span>
-              </div>
-              <div class="item-notes">
-                PU: ${money(it.basePrice)} + Adic: ${money(it.extraUnit)} · ${it.details}
-              </div>
-              ${stationBadge}
-            </div>
-            <button type="button" class="item-del-btn" onclick="removeSlotItem(${idx})">✕</button>
-          </div>
-        `;
-      }).join("");
-    }
-
-    window.removeSlotItem = function(idx) {
-      const slot = state.slots.find((s) => s.id === selectedSlotId);
-      if (!slot) return;
-      slot.items.splice(idx, 1);
-      if (!slot.items.length && slot.type === "mesa") slot.openedAt = null;
-      saveState();
-      renderAll();
-    };
-
-    // SELECTOR DE CARTA
-    function openMenuPicker() {
-      document.getElementById("searchMenuInput").value = "";
-      renderPickerList();
-      openModal("modalMenuPicker");
-    }
-
-    document.getElementById("btnOpenNewOrder").addEventListener("click", openMenuPicker);
-
-    document.getElementById("searchMenuInput").addEventListener("input", renderPickerList);
-
-    document.querySelectorAll(".cat-tab").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        document.querySelectorAll(".cat-tab").forEach((t) => t.classList.remove("active"));
-        tab.classList.add("active");
-        pickerCat = tab.dataset.cat;
-        renderPickerList();
-      });
-    });
-
-    function normalizeSearchText(value) {
-      return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-    }
-
-    function renderPickerList() {
-      const q = normalizeSearchText(document.getElementById("searchMenuInput").value);
-      const filtered = state.menu
-        .filter((m) => {
-          const matchCat = pickerCat === "all" || m.cat === pickerCat;
-          const name = normalizeSearchText(m.name);
-          return matchCat && (!q || name.includes(q));
-        })
-        .sort((a, b) => {
-          if (!q) return a.name.localeCompare(b.name, "es");
-          const aName = normalizeSearchText(a.name);
-          const bName = normalizeSearchText(b.name);
-          const aRank = aName.startsWith(q) ? 0 : 1;
-          const bRank = bName.startsWith(q) ? 0 : 1;
-          return aRank - bRank || a.name.localeCompare(b.name, "es");
-        });
-
-      document.getElementById("pickerList").innerHTML = filtered.length ? filtered.map((m) => `
-        <button type="button" class="menu-pick-item" onclick="startCustomizeItem('${m.id}')">
-          <div>
-            <strong>${m.name}</strong>
-            <div style="font-size:0.74rem; color:var(--text-muted); text-transform:uppercase;">${m.cat}</div>
-          </div>
-          <strong style="color:var(--header-bg); font-size:0.95rem;">${money(m.price)}</strong>
-        </button>
-      `).join("") : `<div class="card empty-msg">No se encontraron productos. Prueba con otra palabra.</div>`;
-    }
-
-    // PERSONALIZAR ÍTEM
-    function setupChipGroup(containerId, redStyle = false) {
-      const container = document.getElementById(containerId);
-      container.querySelectorAll(".chip-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          container.querySelectorAll(".chip-btn").forEach((b) => b.classList.remove("selected", "selected-red"));
-          btn.classList.add(redStyle ? "selected-red" : "selected");
-          updateCustomizePreviewPrice();
-        });
-      });
-    }
-
-    setupChipGroup("garnishChips");
-    setupChipGroup("packChips");
-    setupChipGroup("burgerModeChips");
-    setupChipGroup("burgerStationChips", true);
-    setupChipGroup("drinkTempChips");
-    document.getElementById("custQty").addEventListener("input", updateCustomizePreviewPrice);
-
-    window.startCustomizeItem = function(prodId) {
-      const prod = state.menu.find((m) => m.id === prodId);
-      const slot = state.slots.find((s) => s.id === selectedSlotId);
-      if (!prod || !slot) return;
-
-      customizingProduct = prod;
-      closeModal("modalMenuPicker");
-
-      document.getElementById("custItemTitle").textContent = prod.name;
-      document.getElementById("custItemBasePrice").textContent = `Precio base: ${money(prod.price)}`;
-      document.getElementById("custQty").value = 1;
-      document.getElementById("custExtraNote").value = "";
-
-      const platoBox = document.getElementById("custPlatoOptions");
-      const burgerBox = document.getElementById("custBurgerOptions");
-      const drinkBox = document.getElementById("custDrinkOptions");
-      drinkBox.style.display = "none";
-      document.querySelectorAll("#drinkTempChips .chip-btn").forEach((b) => b.classList.remove("selected"));
-
-      if (prod.cat === "plato") {
-        platoBox.style.display = "flex";
-        burgerBox.style.display = "none";
-
-        // Reset guarnición a Arroz y papa
-        document.querySelectorAll("#garnishChips .chip-btn").forEach((b, i) => b.classList.toggle("selected", i === 0));
-
-        // Si es pedido Llevar: Pollada Broster y Salchipapa van en Bandeja (S/0), resto en Taper (+S/1)
-        const packBtns = document.querySelectorAll("#packChips .chip-btn");
-        packBtns.forEach((b) => b.classList.remove("selected"));
-        if (slot.type === "llevar") {
-          const isFreeTray = prod.freeTray || /pollada|salchipapa/i.test(prod.name);
-          packBtns[isFreeTray ? 1 : 2].classList.add("selected");
-        } else {
-          packBtns[0].classList.add("selected");
-        }
-      } else if (prod.cat === "hamburguesa") {
-        platoBox.style.display = "none";
-        burgerBox.style.display = "flex";
-
-        const modeBtns = document.querySelectorAll("#burgerModeChips .chip-btn");
-        modeBtns.forEach((b) => b.classList.remove("selected"));
-        modeBtns[slot.type === "llevar" ? 2 : 0].classList.add("selected");
-
-        const stBtns = document.querySelectorAll("#burgerStationChips .chip-btn");
-        stBtns.forEach((b) => b.classList.remove("selected", "selected-red"));
-        stBtns[0].classList.add("selected-red");
-      } else {
-        platoBox.style.display = "none";
-        burgerBox.style.display = "none";
-        drinkBox.style.display = "flex";
-      }
-
-      updateCustomizePreviewPrice();
-      openModal("modalCustomizeItem");
-    };
-
-    function getCustomizeCalculated() {
-      const qty = Math.max(1, parseInt(document.getElementById("custQty").value, 10) || 1);
-      const base = Number(customizingProduct?.price || 0);
-      let extra = 0;
-      let detailsParts = [];
-      let station = "cocina";
-
-      if (customizingProduct?.cat === "plato") {
-        const gChip = document.querySelector("#garnishChips .chip-btn.selected");
-        const pChip = document.querySelector("#packChips .chip-btn.selected");
-        extra += Number(gChip?.dataset.extra || 0) + Number(pChip?.dataset.extra || 0);
-        if (gChip) detailsParts.push(gChip.dataset.val);
-        if (pChip) detailsParts.push(pChip.dataset.val);
-      } else if (customizingProduct?.cat === "hamburguesa") {
-        const mChip = document.querySelector("#burgerModeChips .chip-btn.selected");
-        const sChip = document.querySelector("#burgerStationChips .chip-btn.selected-red");
-        if (mChip) detailsParts.push(mChip.dataset.val);
-        station = sChip?.dataset.val || "cocina";
-      } else {
-        const tempChip = document.querySelector("#drinkTempChips .chip-btn.selected");
-        if (tempChip) detailsParts.push(tempChip.dataset.val);
-        else detailsParts.push("Temperatura sin especificar");
-      }
-
-      const note = document.getElementById("custExtraNote").value.trim();
-      if (note) detailsParts.push(note);
-
-      const unitFinal = base + extra;
-      return { qty, base, extra, unitFinal, total: unitFinal * qty, details: detailsParts.join(" · "), station };
-    }
-
-    function updateCustomizePreviewPrice() {
-      const calc = getCustomizeCalculated();
-      document.getElementById("btnConfirmAddItem").textContent = `Agregar al Pedido · ${money(calc.total)}`;
-    }
-
-    document.getElementById("btnConfirmAddItem").addEventListener("click", () => {
-      const slot = state.slots.find((s) => s.id === selectedSlotId);
-      if (!slot || !customizingProduct) return;
-
-      const calc = getCustomizeCalculated();
-      if (customizingProduct.cat === "bebida" && !document.querySelector("#drinkTempChips .chip-btn.selected")) {
-        alert("Selecciona si la bebida será helada o sin helar.");
-        return;
-      }
-      if (!slot.openedAt) slot.openedAt = new Date().toISOString();
-
-      slot.items = slot.items || [];
-      slot.items.push({
-        id: "it_" + Date.now(),
-        name: customizingProduct.name,
-        cat: customizingProduct.cat,
-        qty: calc.qty,
-        basePrice: calc.base,
-        extraUnit: calc.extra,
-        unitFinal: calc.unitFinal,
-        details: calc.details,
-        station: calc.station,
-        done: false
-      });
-
-      saveState();
-      closeModal("modalCustomizeItem");
-      renderAll();
-    });
-
-    // PRECUENTA Y COBRO
-    document.getElementById("btnOpenPrecuenta").addEventListener("click", () => {
-      const slot = state.slots.find((s) => s.id === selectedSlotId);
-      if (!slot || !(slot.items || []).length) return;
-
-      document.getElementById("precuentaSlotName").textContent = slot.name;
-      document.getElementById("precuentaLines").innerHTML = slot.items.map((it) => `
-        <div style="display:flex; justify-content:space-between; gap:8px;">
-          <span><strong>${it.qty}x</strong> ${it.name} <small style="color:var(--text-muted);">(${it.details})</small></span>
-          <strong>${money(it.unitFinal * it.qty)}</strong>
-        </div>
-      `).join("");
-      document.getElementById("precuentaGrandTotal").textContent = money(slotTotal(slot));
-      openModal("modalPrecuenta");
-    });
-
-    document.getElementById("btnConfirmPayAndFree").addEventListener("click", () => {
-      const slot = state.slots.find((s) => s.id === selectedSlotId);
-      if (!slot) return;
-
-      const total = slotTotal(slot);
-      if (total > 0) {
-        state.salesHistory.unshift({
-          id: "sale_" + Date.now(),
-          slotName: slot.name,
-          type: slot.type,
-          closedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-          total,
-          itemsCount: (slot.items || []).reduce((a, b) => a + b.qty, 0)
-        });
-      }
-
-      if (slot.type === "llevar") {
-        state.slots = state.slots.filter((s) => s.id !== slot.id);
-      } else {
-        slot.items = [];
-        slot.openedAt = null;
-      }
-
-      saveState();
-      closeModal("modalPrecuenta");
-      selectedSlotId = null;
-      switchView("view-tables");
-      renderAll();
-    });
-
-    // COCINA ADENTRO Y CARRETILLA
-    function renderStation(stationName, listId, counterId) {
-      const wrap = document.getElementById(listId);
-      const tickets = [];
-
-      state.slots.forEach((slot) => {
-        const matching = (slot.items || [])
-          .map((it, idx) => ({ ...it, idx }))
-          .filter((it) => it.cat !== "bebida" && it.station === stationName && !it.done);
-
-        if (matching.length) {
-          tickets.push({ slot, items: matching });
-        }
-      });
-
-      document.getElementById(counterId).textContent = `${tickets.length} comanda(s)`;
-
-      if (!tickets.length) {
-        wrap.innerHTML = `<div class="card empty-msg">No hay pedidos pendientes aquí.</div>`;
-        return;
-      }
-
-      wrap.innerHTML = tickets.map((t) => `
-        <div class="ticket-card ${stationName === "carretilla" ? "carretilla" : ""}">
-          <div class="ticket-head">
-            <strong style="font-size:1.02rem;">${t.slot.name} ${t.slot.type === "llevar" ? "(LLEVAR)" : ""}</strong>
-            <span style="font-size:0.8rem; font-weight:800; color:var(--text-muted);">⏱️ ${minsSince(t.slot.openedAt)} min</span>
-          </div>
-          ${t.items.map((it) => `
-            <div class="dish-row" onclick="markItemDone('${t.slot.id}', ${it.idx})">
-              <div>
-                <strong>${it.qty}x ${it.name}</strong>
-                <div style="font-size:0.78rem; color:var(--text-muted);">${it.details}</div>
-              </div>
-              <span style="font-size:0.76rem; font-weight:800; color:var(--header-bg);">Listo ✓</span>
-            </div>
-          `).join("")}
-        </div>
-      `).join("");
-    }
-
-    window.markItemDone = function(slotId, itemIdx) {
-      const slot = state.slots.find((s) => s.id === slotId);
-      if (!slot || !slot.items?.[itemIdx]) return;
-      slot.items[itemIdx].done = true;
-      saveState();
-      renderAll();
-    };
-
-    // CARTA EDITABLE
-    document.getElementById("addMenuForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = document.getElementById("newItemName").value.trim();
-      const cat = document.getElementById("newItemCat").value;
-      const price = parseFloat(document.getElementById("newItemPrice").value) || 0;
-      if (!name) return;
-
-      state.menu.unshift({ id: "m_" + Date.now(), name, cat, price, freeTray: false });
-      e.target.reset();
-      saveState();
-      renderMenuEditList();
-    });
-
-    window.updateMenuPrice = function(id, val) {
-      const item = state.menu.find((m) => m.id === id);
-      if (!item) return;
-      item.price = parseFloat(val) || 0;
-      saveState();
-    };
-
-    window.deleteMenuItem = function(id) {
-      state.menu = state.menu.filter((m) => m.id !== id);
-      saveState();
-      renderMenuEditList();
-    };
-
-    function renderMenuEditList() {
-      document.getElementById("menuEditList").innerHTML = state.menu.map((m) => `
-        <div style="display:grid; grid-template-columns:1fr 86px 36px; gap:8px; align-items:center; background:var(--bg-sub); padding:8px 10px; border-radius:10px; border:1px solid var(--border);">
-          <div>
-            <strong style="font-size:0.86rem;">${m.name}</strong>
-            <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">${m.cat}</div>
-          </div>
-          <input type="number" step="0.5" min="0" value="${m.price}" onchange="updateMenuPrice('${m.id}', this.value)" style="padding:7px 8px; font-weight:800;" />
-          <button type="button" class="btn-red" style="padding:7px 0; border-radius:8px;" onclick="deleteMenuItem('${m.id}')">✕</button>
-        </div>
-      `).join("");
-    }
-
-    // CAJA Y CIERRE
-    function renderCashView() {
-      const salesTotal = state.salesHistory.reduce((s, x) => s + Number(x.total || 0), 0);
-      const grandTotal = Number(state.openingAmount || 0) + salesTotal;
-
-      document.getElementById("kpiOpening").textContent = money(state.openingAmount);
-      document.getElementById("kpiSales").textContent = money(salesTotal);
-      document.getElementById("kpiGrandTotal").textContent = money(grandTotal);
-      document.getElementById("inputCountedCash").value = state.countedAmount || "";
-
-      const counted = Number(state.countedAmount || 0);
-      const diff = counted - grandTotal;
-      const banner = document.getElementById("cashDiffBanner");
-      if (!counted && grandTotal > 0) {
-        banner.textContent = "Ingresa el efectivo contado para verificar si cuadra.";
-        banner.style.color = "var(--text-muted)";
-      } else if (Math.abs(diff) < 0.01) {
-        banner.textContent = "✓ Caja cuadrada exactamente.";
-        banner.style.color = "#15803d";
-      } else if (diff > 0) {
-        banner.textContent = `Sobra en caja: +${money(diff)}`;
-        banner.style.color = "var(--orange-deep)";
-      } else {
-        banner.textContent = `Falta en caja: -${money(Math.abs(diff))}`;
-        banner.style.color = "var(--red-alert)";
-      }
-
-      const histWrap = document.getElementById("salesHistoryList");
-      if (!state.salesHistory.length) {
-        histWrap.innerHTML = `<div class="empty-msg">Aún no hay ventas cobradas en este turno.</div>`;
-        return;
-      }
-
-      histWrap.innerHTML = state.salesHistory.map((h) => `
-        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-sub); padding:10px 12px; border-radius:10px; border:1px solid var(--border);">
-          <div>
-            <strong>${h.slotName}</strong>
-            <div style="font-size:0.75rem; color:var(--text-muted);">${h.closedAt} · ${h.itemsCount} ítem(s)</div>
-          </div>
-          <strong style="color:var(--header-bg);">${money(h.total)}</strong>
-        </div>
-      `).join("");
-    }
-
-    document.getElementById("btnVerifyCash").addEventListener("click", () => {
-      state.countedAmount = parseFloat(document.getElementById("inputCountedCash").value) || 0;
-      saveState();
-      renderCashView();
-    });
-
-    document.getElementById("btnCloseShift").addEventListener("click", () => {
-      if (!confirm("¿Cerrar el día y reiniciar ventas y apertura de caja para un nuevo turno?")) return;
-      state.cashOpened = false;
-      state.openingAmount = 0;
-      state.countedAmount = 0;
-      state.salesHistory = [];
-      state.slots = buildInitialSlots();
-      saveState();
-      renderAll();
-      checkOpeningPrompt();
-    });
-
-    function renderAll() {
-      renderTablesGrid();
-      if (selectedSlotId) renderTableDetail();
-      renderStation("cocina", "kitchenList", "kitchenCounter");
-      renderStation("carretilla", "carretillaList", "carretillaCounter");
-      renderMenuEditList();
-      renderCashView();
-    }
-
-    setInterval(() => {
-      renderTablesGrid();
-      if (selectedSlotId) renderTableDetail();
-      renderStation("cocina", "kitchenList", "kitchenCounter");
-      renderStation("carretilla", "carretillaList", "carretillaCounter");
-    }, 30000);
-
-    renderAll();
-    checkOpeningPrompt();
+    function updateCustomizePreviewPrice(){if(!customizingProduct)return;const calc=getCustomizeCalculated();$('btnConfirmAddItem').textContent=`Agregar al Pedido · ${money(calc.total)}`;}
+    $('btnConfirmAddItem').addEventListener("click",()=>{const slot=state.slots.find(s=>s.id===selectedSlotId);if(!slot||!customizingProduct)return;const calc=getCustomizeCalculated();if(customizingProduct.cat==="bebida"&&!selectedChip("drinkTempChips")){alert("Selecciona si la bebida será helada o sin helar.");return;}if(!slot.openedAt)slot.openedAt=new Date().toISOString();slot.items=slot.items||[];slot.items.push({id:"it_"+Date.now(),name:customizingProduct.name,cat:customizingProduct.cat,qty:calc.qty,basePrice:calc.base,extraUnit:calc.extra,unitFinal:calc.unitFinal,details:calc.details,station:calc.station,extras:calc.extras,done:false});saveState();closeModal("modalCustomizeItem");renderAll();});
+
+    $('btnOpenPrecuenta').addEventListener("click",()=>{const slot=state.slots.find(s=>s.id===selectedSlotId);if(!slot||!(slot.items||[]).length)return;$('precuentaSlotName').textContent=slot.name;$('precuentaLines').innerHTML=slot.items.map(it=>`<div style="display:flex;justify-content:space-between;gap:8px"><span><strong>${it.qty}x</strong> ${escapeHtml(it.name)} <small style="color:var(--text-muted)">(${escapeHtml(it.details||"")})</small></span><strong>${money(it.unitFinal*it.qty)}</strong></div>`).join("");$('precuentaGrandTotal').textContent=money(slotTotal(slot));openModal("modalPrecuenta");});
+    $('btnConfirmPayAndFree').addEventListener("click",()=>{const slot=state.slots.find(s=>s.id===selectedSlotId);if(!slot)return;const total=slotTotal(slot);if(total>0)state.salesHistory.unshift({id:"sale_"+Date.now(),slotName:slot.name,type:slot.type,closedAt:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),total,itemsCount:(slot.items||[]).reduce((a,b)=>a+b.qty,0)});if(slot.type==="llevar")state.slots=state.slots.filter(s=>s.id!==slot.id);else{slot.items=[];slot.openedAt=null;}saveState();closeModal("modalPrecuenta");selectedSlotId=null;switchView("view-tables");renderAll();});
+
+    function renderStation(station,listId,counterId){const tickets=[];state.slots.forEach(slot=>{const matching=(slot.items||[]).map((it,idx)=>({...it,idx})).filter(it=>it.cat!=="bebida"&&it.station===station&&!it.done);if(matching.length)tickets.push({slot,items:matching});});$(counterId).textContent=`${tickets.length} comanda(s)`;if(!tickets.length){$(listId).innerHTML='<div class="card empty-msg">No hay pedidos pendientes aquí.</div>';return;}$(listId).innerHTML=tickets.map(t=>`<div class="ticket-card ${station==="carretilla"?"carretilla":""}"><div class="ticket-head"><strong style="font-size:1.02rem">${escapeHtml(t.slot.name)} ${t.slot.type==="llevar"?"(LLEVAR)":""}</strong><span style="font-size:.8rem;font-weight:800;color:var(--text-muted)">⏱️ ${minsSince(t.slot.openedAt)} min</span></div>${t.items.map(it=>`<div class="dish-row" onclick="markItemDone('${escapeHtml(t.slot.id)}',${it.idx})"><div><strong>${it.qty}x ${escapeHtml(it.name)}</strong><div style="font-size:.78rem;color:var(--text-muted)">${escapeHtml(it.details||"")}</div></div><span style="font-size:.76rem;font-weight:800;color:var(--header-bg)">Listo ✓</span></div>`).join("")}</div>`).join("");}
+    window.markItemDone=(slotId,idx)=>{const slot=state.slots.find(s=>s.id===slotId);if(!slot||!slot.items?.[idx])return;slot.items[idx].done=true;saveState();renderAll();};
+
+    $('addMenuForm').addEventListener("submit",e=>{e.preventDefault();const name=$('newItemName').value.trim(),cat=$('newItemCat').value,price=parseFloat($('newItemPrice').value);if(!name||!Number.isFinite(price)||price<0)return;state.menu.unshift({id:"m_"+Date.now(),name,cat,price,freeTray:false});e.target.reset();saveState();renderMenuEditList();});
+    window.updateMenuPrice=(id,val)=>{const item=state.menu.find(m=>m.id===id);if(!item)return;const price=parseFloat(val);if(Number.isFinite(price)&&price>=0){item.price=price;saveState();}};
+    window.deleteMenuItem=id=>{if(!confirm("¿Eliminar este producto de la carta?"))return;state.menu=state.menu.filter(m=>m.id!==id);saveState();renderMenuEditList();};
+    function renderMenuEditList(){$('menuEditList').innerHTML=state.menu.map(m=>`<div class="admin-row"><div><strong style="font-size:.86rem">${escapeHtml(m.name)}</strong><div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase">${escapeHtml(m.cat)}</div></div><input type="number" step="0.5" min="0" value="${Number(m.price)||0}" onchange="updateMenuPrice('${escapeHtml(m.id)}',this.value)" aria-label="Precio de ${escapeHtml(m.name)}"><button type="button" class="btn-red" style="padding:7px 0;border-radius:8px" onclick="deleteMenuItem('${escapeHtml(m.id)}')">✕</button></div>`).join("");}
+
+    $('addAddonForm').addEventListener("submit",e=>{e.preventDefault();const name=$('newAddonName').value.trim(),cat=$('newAddonCat').value,price=parseFloat($('newAddonPrice').value);if(!name||!Number.isFinite(price)||price<0)return;state.addons.push({id:"a_"+Date.now(),name,cat,price});e.target.reset();saveState();renderAddonAdminList();});
+    window.updateAddonPrice=(id,val)=>{const addon=state.addons.find(a=>a.id===id);if(!addon)return;const price=parseFloat(val);if(Number.isFinite(price)&&price>=0){addon.price=price;saveState();}};
+    window.updateAddonCategory=(id,val)=>{const addon=state.addons.find(a=>a.id===id);if(!addon)return;addon.cat=val;saveState();renderAddonAdminList();};
+    window.deleteAddon=id=>{if(!confirm("¿Eliminar este adicional?"))return;state.addons=state.addons.filter(a=>a.id!==id);saveState();renderAddonAdminList();};
+    function renderAddonAdminList(){$('addonEditList').innerHTML=state.addons.length?state.addons.map(a=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) 88px 36px;gap:7px;align-items:center;background:var(--bg-sub);padding:8px 9px;border:1px solid var(--border);border-radius:10px"><div><strong style="font-size:.82rem">${escapeHtml(a.name)}</strong><select onchange="updateAddonCategory('${escapeHtml(a.id)}',this.value)" style="padding:5px 6px;margin-top:4px;font-size:.72rem"><option value="plato" ${a.cat==="plato"?"selected":""}>Platos</option><option value="hamburguesa" ${a.cat==="hamburguesa"?"selected":""}>Hamburguesas</option><option value="ambos" ${a.cat==="ambos"?"selected":""}>Ambos</option></select></div><input type="number" min="0" step="0.5" value="${Number(a.price)||0}" onchange="updateAddonPrice('${escapeHtml(a.id)}',this.value)" aria-label="Precio de ${escapeHtml(a.name)}"><button type="button" class="btn-red" style="padding:7px 0;border-radius:8px" onclick="deleteAddon('${escapeHtml(a.id)}')">✕</button></div>`).join(""):'<div class="empty-msg">Todavía no hay adicionales.</div>';}
+
+    function renderCashView(){const sales=state.salesHistory.reduce((s,x)=>s+Number(x.total||0),0),grand=Number(state.openingAmount||0)+sales;$('kpiOpening').textContent=money(state.openingAmount);$('kpiSales').textContent=money(sales);$('kpiGrandTotal').textContent=money(grand);$('inputCountedCash').value=state.countedAmount||"";const counted=Number(state.countedAmount||0),diff=counted-grand,banner=$('cashDiffBanner');if(!counted&&grand>0){banner.textContent="Ingresa el efectivo contado para verificar si cuadra.";banner.style.color="var(--text-muted)";}else if(Math.abs(diff)<.01){banner.textContent="✓ Caja cuadrada exactamente.";banner.style.color="#15803d";}else if(diff>0){banner.textContent=`Sobra en caja: +${money(diff)}`;banner.style.color="var(--orange-deep)";}else{banner.textContent=`Falta en caja: -${money(Math.abs(diff))}`;banner.style.color="var(--red-alert)";}const history=$('salesHistoryList');history.innerHTML=state.salesHistory.length?state.salesHistory.map(h=>`<div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg-sub);padding:10px 12px;border-radius:10px;border:1px solid var(--border)"><div><strong>${escapeHtml(h.slotName)}</strong><div style="font-size:.75rem;color:var(--text-muted)">${escapeHtml(h.closedAt)} · ${h.itemsCount} ítem(s)</div></div><strong style="color:var(--header-bg)">${money(h.total)}</strong></div>`).join(""):'<div class="empty-msg">Aún no hay ventas cobradas en este turno.</div>';}
+    $('btnVerifyCash').addEventListener("click",()=>{state.countedAmount=Math.max(0,parseFloat($('inputCountedCash').value)||0);saveState();renderCashView();});
+    $('btnCloseShift').addEventListener("click",()=>{if(!confirm("¿Cerrar el día y reiniciar ventas y apertura de caja para un nuevo turno?"))return;state.cashOpened=false;state.openingAmount=0;state.countedAmount=0;state.salesHistory=[];state.slots=buildInitialSlots();saveState();selectedSlotId=null;switchView("view-tables");renderAll();checkOpeningPrompt();});
+
+    function renderAll(){renderTablesGrid();if(selectedSlotId)renderTableDetail();renderStation("cocina","kitchenList","kitchenCounter");renderStation("carretilla","carretillaList","carretillaCounter");renderMenuEditList();renderAddonAdminList();renderCashView();}
+    setInterval(()=>{renderTablesGrid();if(selectedSlotId)renderTableDetail();renderStation("cocina","kitchenList","kitchenCounter");renderStation("carretilla","carretillaList","carretillaCounter");},30000);
+    renderAll();checkOpeningPrompt();
   </script>
 </body>
 </html>
