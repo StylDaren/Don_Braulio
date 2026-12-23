@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Don Braulio | Pedidos y Caja</title>
+<!-- V24: diagnóstico visible de conexión Firebase -->
 <style>
 :root{
   --bg:#f7f4f0;--card:#fff;--sub:#fcf8f4;--orange:#C26C1B;--orange-dark:#914B12;
@@ -252,8 +253,91 @@ function pruneHistory(){
 }
 try{state=normalizeState(JSON.parse(localStorage.getItem(LOCAL_KEY)||"null"));}catch{state=normalizeState(null)}
 pruneHistory();
-function saveState(){pruneHistory();try{localStorage.setItem(LOCAL_KEY,JSON.stringify(state))}catch(e){console.warn("No se pudo guardar localmente",e)}if(dbRef&&firebaseSet)firebaseSet(dbRef,state).then(()=>$('syncBadge').textContent="En vivo").catch(()=>$('syncBadge').textContent="Solo local")}
-async function connectFirebase(){try{const appMod=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");const dbMod=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");const config={apiKey:"AIzaSyCk5wTqtAe7vkElmWxC6uIHLqe4wP_Ik8E",authDomain:"don-braulio-897fd.firebaseapp.com",databaseURL:"https://don-braulio-897fd-default-rtdb.firebaseio.com",projectId:"don-braulio-897fd",storageBucket:"don-braulio-897fd.firebasestorage.app",messagingSenderId:"640002486674",appId:"1:640002486674:web:7e285dc02e4a2de6f5114b",measurementId:"G-VYGPMHBCB5"};const app=appMod.initializeApp(config);const db=dbMod.getDatabase(app);dbRef=dbMod.ref(db,"donBraulio/salonV2");firebaseSet=dbMod.set;dbMod.onValue(dbRef,snap=>{const val=snap.val();if(val){state=normalizeState(val);pruneHistory();try{localStorage.setItem(LOCAL_KEY,JSON.stringify(state))}catch{}renderAll()}else firebaseSet(dbRef,state).catch(()=>{});if(firebaseFirstSnapshot){firebaseFirstSnapshot=false;if(state.cashOpened)closeModal("modalOpening");else checkOpening()}$('syncBadge').textContent="En vivo"},()=>{$('syncBadge').textContent="Solo local"});}catch(e){$('syncBadge').textContent="Solo local";console.warn("Firebase no disponible; se usará almacenamiento local.",e)}}
+function setSyncStatus(label,detail=""){
+ const badge=$("syncBadge");
+ if(!badge)return;
+ badge.textContent=label;
+ badge.title=detail||label;
+ badge.style.cursor="pointer";
+ badge.onclick=()=>alert(`Estado de sincronización: ${badge.textContent}\\n\\n${badge.title||"Sin información adicional"}`);
+}
+function saveState(){
+ pruneHistory();
+ try{localStorage.setItem(LOCAL_KEY,JSON.stringify(state))}
+ catch(e){console.warn("No se pudo guardar localmente",e)}
+ if(dbRef&&firebaseSet){
+  firebaseSet(dbRef,state)
+   .then(()=>setSyncStatus("En vivo","Firebase conectado y cambios guardados."))
+   .catch(e=>{
+    console.error("Error al guardar en Firebase:",e);
+    setSyncStatus("Error Firebase",`${e?.code||"Error"}: ${e?.message||e}`);
+   });
+ }
+}
+async function connectFirebase(){
+ setSyncStatus("Conectando…","Cargando Firebase y esperando la primera respuesta de la base de datos.");
+ let firstResponseTimer=null;
+ try{
+  const importWithTimeout=(url,label)=>Promise.race([
+   import(url),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error(`Tiempo agotado al cargar ${label}. Revisa la conexión a internet o el bloqueo del CDN.`)),12000))
+  ]);
+  const appMod=await importWithTimeout("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","Firebase App");
+  const dbMod=await importWithTimeout("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js","Firebase Database");
+  const config={
+   apiKey:"AIzaSyCk5wTqtAe7vkElmWxC6uIHLqe4wP_Ik8E",
+   authDomain:"don-braulio-897fd.firebaseapp.com",
+   databaseURL:"https://don-braulio-897fd-default-rtdb.firebaseio.com",
+   projectId:"don-braulio-897fd",
+   storageBucket:"don-braulio-897fd.firebasestorage.app",
+   messagingSenderId:"640002486674",
+   appId:"1:640002486674:web:7e285dc02e4a2de6f5114b",
+   measurementId:"G-VYGPMHBCB5"
+  };
+  const app=(appMod.getApps&&appMod.getApps().length)
+   ?appMod.getApp()
+   :appMod.initializeApp(config);
+  const db=dbMod.getDatabase(app);
+  dbRef=dbMod.ref(db,"donBraulio/salonV2");
+  firebaseSet=dbMod.set;
+  let receivedFirstSnapshot=false;
+  firstResponseTimer=setTimeout(()=>{
+   if(!receivedFirstSnapshot){
+    setSyncStatus("Sin respuesta", "Firebase se cargó, pero la base de datos no respondió en 15 segundos. Revisa reglas/permisos y conexión de red.");
+    console.error("Firebase: no llegó la primera respuesta de Realtime Database en 15 segundos.");
+   }
+  },15000);
+  dbMod.onValue(dbRef,snap=>{
+   receivedFirstSnapshot=true;
+   if(firstResponseTimer)clearTimeout(firstResponseTimer);
+   const val=snap.val();
+   if(val){
+    state=normalizeState(val);
+    pruneHistory();
+    try{localStorage.setItem(LOCAL_KEY,JSON.stringify(state))}catch(e){console.warn("No se pudo actualizar el almacenamiento local",e)}
+    renderAll();
+   }else{
+    firebaseSet(dbRef,state).catch(e=>{
+     console.error("No se pudo inicializar la base de datos:",e);
+     setSyncStatus("Error Firebase",`${e?.code||"Error"}: ${e?.message||e}`);
+    });
+   }
+   if(firebaseFirstSnapshot){
+    firebaseFirstSnapshot=false;
+    if(state.cashOpened)closeModal("modalOpening");else checkOpening();
+   }
+   setSyncStatus("En vivo","Firebase conectado. Los cambios se sincronizan con la ruta donBraulio/salonV2.");
+  },e=>{
+   if(firstResponseTimer)clearTimeout(firstResponseTimer);
+   console.error("Firebase Realtime Database rechazó la conexión:",e);
+   setSyncStatus("Error Firebase",`${e?.code||"Error"}: ${e?.message||e}`);
+  });
+ }catch(e){
+  if(firstResponseTimer)clearTimeout(firstResponseTimer);
+  console.error("No se pudo iniciar Firebase:",e);
+  setSyncStatus("Error al conectar",e?.message||String(e));
+ }
+}
 function openModal(id){$(id).classList.add("open")}window.closeModal=id=>$(id)?.classList.remove("open");
 function slotById(id=selectedSlotId){return state.slots.find(s=>s.id===id)}
 function minsSince(iso){return iso?Math.max(0,Math.floor((Date.now()-new Date(iso).getTime())/60000)):0}
