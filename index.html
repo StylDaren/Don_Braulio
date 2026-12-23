@@ -259,21 +259,22 @@ function setSyncStatus(label,detail=""){
  badge.textContent=label;
  badge.title=detail||label;
  badge.style.cursor="pointer";
- badge.onclick=()=>alert(`Estado de sincronización: ${badge.textContent}\\n\\n${badge.title||"Sin información adicional"}`);
+ badge.onclick=()=>alert(`Estado de sincronización: ${badge.textContent}\n\n${badge.title||"Sin información adicional"}`);
 }
 function saveState(){
  pruneHistory();
  try{localStorage.setItem(LOCAL_KEY,JSON.stringify(state))}
  catch(e){console.warn("No se pudo guardar localmente",e)}
- if(dbRef&&firebaseSet){
+ if(dbRef&&firebaseSet&&firebaseReadyToWrite){
   firebaseSet(dbRef,state)
    .then(()=>setSyncStatus("En vivo","Firebase conectado y cambios guardados."))
    .catch(e=>{
     console.error("Error al guardar en Firebase:",e);
-    setSyncStatus("Error Firebase",`${e?.code||"Error"}: ${e?.message||e}`);
+    setSyncStatus("Solo local",`${e?.code||"Error"}: ${e?.message||e}`);
    });
  }
 }
+let firebaseReadyToWrite=false;
 async function connectFirebase(){
  setSyncStatus("Conectando…","Cargando Firebase y esperando la primera respuesta de la base de datos.");
  let firstResponseTimer=null;
@@ -294,7 +295,7 @@ async function connectFirebase(){
    appId:"1:640002486674:web:7e285dc02e4a2de6f5114b",
    measurementId:"G-VYGPMHBCB5"
   };
-  const app=(appMod.getApps&&appMod.getApps().length)
+  const app=(typeof appMod.getApps==="function"&&appMod.getApps().length)
    ?appMod.getApp()
    :appMod.initializeApp(config);
   const db=dbMod.getDatabase(app);
@@ -303,39 +304,45 @@ async function connectFirebase(){
   let receivedFirstSnapshot=false;
   firstResponseTimer=setTimeout(()=>{
    if(!receivedFirstSnapshot){
-    setSyncStatus("Sin respuesta", "Firebase se cargó, pero la base de datos no respondió en 15 segundos. Revisa reglas/permisos y conexión de red.");
+    setSyncStatus("Sin respuesta","Firebase se cargó, pero la base de datos no respondió en 15 segundos. Revisa reglas/permisos y conexión de red.");
     console.error("Firebase: no llegó la primera respuesta de Realtime Database en 15 segundos.");
    }
   },15000);
   dbMod.onValue(dbRef,snap=>{
    receivedFirstSnapshot=true;
-   if(firstResponseTimer)clearTimeout(firstResponseTimer);
-   const val=snap.val();
-   if(val){
-    state=normalizeState(val);
-    pruneHistory();
-    try{localStorage.setItem(LOCAL_KEY,JSON.stringify(state))}catch(e){console.warn("No se pudo actualizar el almacenamiento local",e)}
-    renderAll();
-   }else{
-    firebaseSet(dbRef,state).catch(e=>{
-     console.error("No se pudo inicializar la base de datos:",e);
-     setSyncStatus("Error Firebase",`${e?.code||"Error"}: ${e?.message||e}`);
-    });
+   if(firstResponseTimer){clearTimeout(firstResponseTimer);firstResponseTimer=null;}
+   try{
+    const val=snap.val();
+    if(val){
+     state=normalizeState(val);
+     pruneHistory();
+     try{localStorage.setItem(LOCAL_KEY,JSON.stringify(state))}catch(e){console.warn("No se pudo actualizar el almacenamiento local",e)}
+     renderAll();
+    }else if(firebaseReadyToWrite){
+     firebaseSet(dbRef,state).catch(e=>{
+      console.error("No se pudo inicializar la base de datos:",e);
+      setSyncStatus("Error Firebase",`${e?.code||"Error"}: ${e?.message||e}`);
+     });
+    }
+    firebaseReadyToWrite=true;
+    if(firebaseFirstSnapshot){
+     firebaseFirstSnapshot=false;
+     if(state.cashOpened)closeModal("modalOpening");else checkOpening();
+    }
+    setSyncStatus("En vivo","Firebase conectado. Los cambios se sincronizan con la ruta donBraulio/salonV2.");
+   }catch(snapErr){
+    console.error("Error al procesar snapshot de Firebase:",snapErr);
+    setSyncStatus("En vivo","Firebase conectado (revisar consola para detalles de interfaz).");
    }
-   if(firebaseFirstSnapshot){
-    firebaseFirstSnapshot=false;
-    if(state.cashOpened)closeModal("modalOpening");else checkOpening();
-   }
-   setSyncStatus("En vivo","Firebase conectado. Los cambios se sincronizan con la ruta donBraulio/salonV2.");
   },e=>{
-   if(firstResponseTimer)clearTimeout(firstResponseTimer);
+   if(firstResponseTimer){clearTimeout(firstResponseTimer);firstResponseTimer=null;}
    console.error("Firebase Realtime Database rechazó la conexión:",e);
-   setSyncStatus("Error Firebase",`${e?.code||"Error"}: ${e?.message||e}`);
+   setSyncStatus("Solo local",`${e?.code||"Error"}: ${e?.message||e}`);
   });
  }catch(e){
-  if(firstResponseTimer)clearTimeout(firstResponseTimer);
+  if(firstResponseTimer){clearTimeout(firstResponseTimer);firstResponseTimer=null;}
   console.error("No se pudo iniciar Firebase:",e);
-  setSyncStatus("Error al conectar",e?.message||String(e));
+  setSyncStatus("Solo local",e?.message||String(e));
  }
 }
 function openModal(id){$(id).classList.add("open")}window.closeModal=id=>$(id)?.classList.remove("open");
@@ -721,7 +728,7 @@ function renderCash(){
  ];
  $('kpiOpening').textContent=money(state.openingAmount);$('kpiSales').textContent=money(sales);$('kpiCash').textContent=money(cash);$('kpiYape').textContent=money(yape);$('kpiYape').title=`Sandra: ${money(yapeSandra)} · Braulio: ${money(yapeBraulio)}`;$('kpiYapeAccounts').textContent=`Sandra: ${money(yapeSandra)} · Braulio: ${money(yapeBraulio)}`;$('kpiFiado').textContent=money(fiado);$('kpiGrandTotal').textContent=money(Number(state.openingAmount||0)+cash-expenseCash);$('inputCountedCash').value=state.countedAmount||"";
  const counted=Number(state.countedAmount||0),expected=Number(state.openingAmount||0)+cash-expenseCash,diff=counted-expected;$('cashDiffBanner').textContent=!counted&&expected?"Ingresa el efectivo contado para verificar.":Math.abs(diff)<.01?"Caja cuadrada.":diff>0?`Sobra ${money(diff)}.`:`Falta ${money(Math.abs(diff))}.`;
- $('cashBreakdown').innerHTML=groups.map((r,i)=>`<button type="button" class="break-row cash-break-button" onclick="showCashCategoryDetail('${CASH_GROUPS[i]}')"><strong>${r[0]}　↗</strong><span>Efectivo: ${money(r[1])}</span><span>Yape: ${money(r[2])}</span></button>`).join("")+`<div class="break-row"><strong>Baño</strong><span>Efectivo: ${money(bathroomCash)}</span><span>Yape: ${money(bathroomYape)}</span></div>`;
+ $('cashBreakdown').innerHTML=groups.map((r,i)=>`<button type="button" class="break-row cash-break-button" onclick="showCashCategoryDetail('${CASH_GROUPS[i]}')"><strong>${r[0]} ↗</strong><span>Efectivo: ${money(r[1])}</span><span>Yape: ${money(r[2])}</span></button>`).join("")+`<div class="break-row"><strong>Baño</strong><span>Efectivo: ${money(bathroomCash)}</span><span>Yape: ${money(bathroomYape)}</span></div>`;
  $('salesHistoryList').innerHTML=ps.length?ps.slice(0,30).map(p=>{const c=paidBy(p,"efectivo"),y=paidBy(p,"yape"),f=paidBy(p,"fiado")||Number(p.creditAmount||0),desc=p.methods?`Efectivo ${money(c)} · Yape ${money(y)}${p.yapeAccount?` (${p.yapeAccount})`:""}${f?` · Fiado ${money(f)}`:""}`:(p.method==="yape"?"Yape":"Efectivo");return `<div class="history-row"><span><strong>${esc(p.kind==="bathroom"?"Cobro de baño":p.slotName||"Pedido")}</strong><br><small class="muted">${new Date(p.createdAt||Date.now()).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})} · ${desc}</small></span><strong>${money(p.amount||0)}</strong></div>`}).join(""):'<div class="empty">Aún no hay pagos en este turno.</div>';
  $('shiftHistoryList').innerHTML=state.shiftHistory.length?state.shiftHistory.slice().reverse().map(h=>`<button class="history-row" onclick="showShiftDetail('${esc(h.id)}')"><span><strong>${esc(h.label||"Turno")}</strong><br><small class="muted">${new Date(h.openedAt).toLocaleString()} ${h.closedAt?"· Cerrado":"· Abierto"}</small></span><strong>${h.closedAt?money(h.totalSales||0):"Abierto"}</strong></button>`).join(""):'<div class="empty">Aún no hay aperturas ni cierres guardados.</div>';
  $('expenseTotal').textContent=money(sumBy(expenses,x=>x.amount));$('expenseHistoryList').innerHTML=expenses.length?expenses.slice().reverse().map(x=>`<div class="expense-row"><span><strong>${esc(x.person)}</strong><small class="muted" style="display:block">${new Date(x.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})} · ${x.method==="yape"?"Yape":"Efectivo"}${x.note?" · "+esc(x.note):""}</small></span><strong>${money(x.amount)}</strong></div>`).join(""):'<div class="muted">No hay gastos registrados en este turno.</div>';
@@ -761,7 +768,7 @@ window.showCashCategoryDetail=(key,shiftId=null)=>{
 };
 window.showShiftDetail=id=>{
  const h=state.shiftHistory.find(x=>x.id===id);if(!h)return;
- const rows=CASH_GROUPS.map(key=>{const label=({comidas:"Comidas",bebidas:"Bebidas",chichas:"Chichas",delivery:"Delivery"})[key],v=h.categoryBreakdown?.[key]||{efectivo:0,yape:0};return `<button type="button" class="break-row cash-break-button" onclick="showCashCategoryDetail('${key}','${esc(h.id)}')"><strong>${label}　↗</strong><span>Efectivo: ${money(v.efectivo)}</span><span>Yape: ${money(v.yape)}</span></button>`}).join("");
+ const rows=CASH_GROUPS.map(key=>{const label=({comidas:"Comidas",bebidas:"Bebidas",chichas:"Chichas",delivery:"Delivery"})[key],v=h.categoryBreakdown?.[key]||{efectivo:0,yape:0};return `<button type="button" class="break-row cash-break-button" onclick="showCashCategoryDetail('${key}','${esc(h.id)}')"><strong>${label} ↗</strong><span>Efectivo: ${money(v.efectivo)}</span><span>Yape: ${money(v.yape)}</span></button>`}).join("");
  $('shiftDetailContent').innerHTML=`<div class="breakdown"><div class="break-row"><strong>Apertura</strong>${money(h.openingAmount)}</div><div class="break-row"><strong>Ventas</strong>${money(h.totalSales||0)}</div><div class="break-row"><strong>Efectivo</strong>${money(h.cashSales||0)}</div><div class="break-row"><strong>Yape</strong>${money(h.yapeSales||0)}</div><div class="break-row"><strong>Fiado registrado</strong>${money(h.fiadoTotal||0)}</div><div class="break-row"><strong>Gastos de personal</strong>${money(h.expenseTotal||0)}</div><div class="break-row"><strong>Contado</strong>${money(h.countedCash||0)}</div><div class="break-row"><strong>Diferencia</strong>${money(h.difference||0)}</div>${rows}</div><p class="muted" style="margin-top:8px">Apertura: ${new Date(h.openedAt).toLocaleString()}<br>Cierre: ${h.closedAt?new Date(h.closedAt).toLocaleString():"Turno abierto"}</p>`;
  openModal("modalShiftDetail")
 };
@@ -805,6 +812,7 @@ $('btnSaveInventoryOpening').onclick=()=>{const day=dailyInventory();if(day.clos
 $('btnConfirmInventoryOpening').onclick=()=>{const day=dailyInventory();if(day.closedAt)return;for(const k of INVENTORY_KEYS){const v=Number($(`invOpening_${k}`).value);if(!Number.isFinite(v)||v<0||!Number.isInteger(v)){alert(`Revisa la cantidad de ${k}. Usa un número entero igual o mayor que cero.`);return}}INVENTORY_KEYS.forEach(k=>day.starting[k]=Math.floor(Number($(`invOpening_${k}`).value)||0));day.openingSavedAt=new Date().toISOString();day.ending=null;saveState();closeModal('modalInventoryOpening');renderInventory()};
 $('btnSaveInventoryEnding').onclick=()=>{const day=dailyInventory();if(!day.openingSavedAt||day.closedAt)return;if(!confirm('¿Terminar el día? Se guardará el stock restante y el registro quedará en el historial durante 30 días.'))return;const end={};INVENTORY_KEYS.forEach(k=>{end[k]=Math.max(0,Number(day.starting?.[k]||0)-inventorySold(day.date,k))});day.ending=end;day.closedAt=new Date().toISOString();state.inventoryDaily=state.inventoryDaily.filter(x=>new Date(x.date+'T00:00:00').getTime()>=Date.now()-30*86400000);saveState();renderInventory()};
 $('btnInventoryHistory').onclick=()=>{const rows=(state.inventoryDaily||[]).filter(x=>new Date(x.date+'T00:00:00').getTime()>=Date.now()-30*86400000).sort((a,b)=>b.date.localeCompare(a.date));$('inventoryHistoryContent').innerHTML=rows.length?rows.map(d=>{const sales=(state.salesAnalytics||[]).filter(x=>x.date===d.date),courtesies=(state.courtesyHistory||[]).filter(x=>localDayKey(new Date(x.createdAt||0))===d.date),top=Object.entries(sales.reduce((a,x)=>{a[x.name]=(a[x.name]||0)+Number(x.qty||0);return a},{})).sort((a,b)=>b[1]-a[1]).slice(0,3);return `<div class="card" style="margin:8px 0"><div class="section-head"><strong>${d.date}</strong><span class="muted">${d.closedAt?'Día terminado':'En curso'}</span></div><div class="muted" style="margin:6px 0">Platos/productos registrados: ${sales.reduce((a,x)=>a+Number(x.qty||0),0)} · Cortesías: ${courtesies.reduce((a,x)=>a+Number(x.qty||0),0)}</div><div style="font-size:.7rem;margin-bottom:7px"><strong>Más vendidos:</strong> ${top.length?top.map(x=>`${esc(x[0])} (${x[1]})`).join(' · '):'Sin ventas registradas'}</div><div style="overflow-x:auto"><table class="inventory-table"><thead><tr><th>Producto</th><th>Inicio</th><th>Salieron</th><th>Quedaron</th></tr></thead><tbody>${INVENTORY_KEYS.map(k=>`<tr><td>${k}</td><td>${Number(d.starting?.[k]||0)}</td><td>${inventorySold(d.date,k)}</td><td><strong>${d.ending?Number(d.ending[k]||0):Math.max(0,Number(d.starting?.[k]||0)-inventorySold(d.date,k))}</strong></td></tr>`).join('')}</tbody></table></div></div>`}).join(''):'<div class="empty">Aún no hay días registrados.</div>';openModal('modalInventoryHistory')};
+function dateInRange(iso,range){const d=new Date(iso||0);if(!Number.isFinite(d.getTime()))return false;if(range==="month"){const now=new Date();return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()}const days=Number(range)||7;return d.getTime()>=Date.now()-days*86400000}
 function renderInventoryMovements(){const range=$('inventoryMovesRange')?.value||"7",rows=(state.inventoryLog||[]).filter(x=>dateInRange(x.createdAt,range)).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,40);$('inventoryMovementsContent').innerHTML=rows.length?`<div class="muted" style="margin-bottom:7px">${rows.length} movimientos más recientes del periodo · se muestran hasta 40.</div><div style="overflow-x:auto"><table class="inventory-table"><thead><tr><th>Fecha / hora</th><th>Salida</th><th>Cantidad</th><th>Pedido</th><th>Canal</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${new Date(x.createdAt).toLocaleString([], {day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>${esc(x.name||x.key)}<br><small>${esc(x.key)}</small></td><td><strong>${Number(x.qty||0)}</strong></td><td>${esc(x.orderName||"Registro anterior")}</td><td>${esc(x.serviceType?serviceLabel(x.serviceType):"—")}</td></tr>`).join("")}</tbody></table></div>`:'<div class="muted">Todavía no hay salidas de inventario en este periodo.</div>'}
 function analyticsCategory(x){if(x.category)return x.category;const prod=state.menu.find(m=>m.id===x.productId);if(prod?.cat)return prod.cat;return /agua|gaseosa|chicha|jugo|inka|coca|sprite|fanta/i.test(x.name||"")?"bebida":"plato"}
 function renderAnalytics(){
@@ -820,7 +828,24 @@ function renderAnalytics(){
  const comps=(state.courtesyHistory||[]).filter(x=>dateInRange(x.createdAt,days)),courtesyTotal=comps.reduce((a,x)=>a+Number(x.qty||0),0),courtesyCounts={};comps.forEach(x=>courtesyCounts[x.name]=(courtesyCounts[x.name]||0)+Number(x.qty||0));const courtesyTop=Object.entries(courtesyCounts).sort((a,b)=>b[1]-a[1]).slice(0,5);$('courtesyAnalyticsContent').innerHTML=`<div class="inventory-total"><span>Cortesías entregadas</span><strong>${courtesyTotal}</strong></div>${courtesyTop.length?courtesyTop.map(([name,n])=>`<div class="expense-row"><span>${esc(name)}</span><strong>${n}</strong></div>`).join(""):'<div class="muted" style="margin-top:6px">No hay cortesías registradas en este periodo.</div>'}`;
 }
 
-function renderAll(){renderTables();if(selectedSlotId){renderTableDetail();if($("view-preorder").classList.contains("active"))renderPreorder()}renderPortionStock();renderInventory();renderAnalytics();renderPending();if($("view-product-picker").classList.contains("active"))renderPicker();if($("modalPolladaPart").classList.contains("open"))renderPolladaPartChoices();renderStation("cocina","kitchenList","kitchenCounter");renderStation("carretilla","carretillaList","carretillaCounter");renderMenuAdmin();renderAddonAdmin();renderCash();$('orderActionBar').classList.toggle("show",$('view-table-detail').classList.contains("active"));$('preorderActionBar').classList.toggle("show",$('view-preorder').classList.contains("active"))}
+function renderAll(){
+ const safe=(label,fn)=>{try{fn()}catch(err){console.error("Error en "+label+":",err)}};
+ safe("renderTables",renderTables);
+ safe("detail/preorder",()=>{if(selectedSlotId){renderTableDetail();if($("view-preorder").classList.contains("active"))renderPreorder()}});
+ safe("renderPortionStock",renderPortionStock);
+ safe("renderInventory",renderInventory);
+ safe("renderAnalytics",renderAnalytics);
+ safe("renderPending",renderPending);
+ safe("renderPicker",()=>{if($("view-product-picker").classList.contains("active"))renderPicker()});
+ safe("renderPolladaPartChoices",()=>{if($("modalPolladaPart").classList.contains("open"))renderPolladaPartChoices()});
+ safe("renderStation:cocina",()=>renderStation("cocina","kitchenList","kitchenCounter"));
+ safe("renderStation:carretilla",()=>renderStation("carretilla","carretillaList","carretillaCounter"));
+ safe("renderMenuAdmin",renderMenuAdmin);
+ safe("renderAddonAdmin",renderAddonAdmin);
+ safe("renderCash",renderCash);
+ $('orderActionBar').classList.toggle("show",$('view-table-detail').classList.contains("active"));
+ $('preorderActionBar').classList.toggle("show",$('view-preorder').classList.contains("active"));
+}
 $("btnOpenFoodDashboard").addEventListener("click",()=>{switchView("view-kitchen-stats");renderInventory();renderInventoryMovements();renderAnalytics()});$("btnBackKitchenStats").addEventListener("click",()=>switchView("view-kitchen"));
 window.topProductsMode="food";$("topFoodTab").addEventListener("click",()=>{window.topProductsMode="food";$('topFoodTab').classList.add("selected");$('topDrinkTab').classList.remove("selected");renderAnalytics()});$("topDrinkTab").addEventListener("click",()=>{window.topProductsMode="drink";$('topDrinkTab').classList.add("selected");$('topFoodTab').classList.remove("selected");renderAnalytics()});$("topProductsRange").addEventListener("change",renderAnalytics);
 function checkOpening(){if(!state.cashOpened){$('openingAmountInput').value=state.openingAmount||0;openModal("modalOpening")}}
@@ -829,4 +854,4 @@ setInterval(()=>{renderTables();if(selectedSlotId){renderTableDetail();if($("vie
 renderAll();if(!state.cashOpened)checkOpening();connectFirebase();
 </script>
 </body>
-</html>
+</html> 
