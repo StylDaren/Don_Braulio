@@ -259,7 +259,7 @@ function setSyncStatus(label,detail=""){
  badge.textContent=label;
  badge.title=detail||label;
  badge.style.cursor="pointer";
- badge.onclick=()=>alert(`Estado de sincronización: ${badge.textContent}\n\n${badge.title||"Sin información adicional"}`);
+ badge.onclick=()=>alert(`Estado de sincronización: ${badge.textContent}\\n\\n${badge.title||"Sin información adicional"}`);
 }
 function saveState(){
  pruneHistory();
@@ -370,7 +370,7 @@ function computeItem(item,slot){
  const panBuildExtra=item.productId==="h8"?Number(state.burgerBuildPrices?.[o.panBuild||"withChickenPotato"]||0):0;
  const packExtra=item.cat==="plato"&&o.pack==="Táper"?1:0;
  const optionExtra=addonTotal+noodleExtra+packExtra+servingExtra+panBuildExtra;
- let serviceExtra=0;if(o.forceTakeaway||item.forceTakeaway)serviceExtra=1;else if(slot.type!=="mesa"&&item.cat==="hamburguesa")serviceExtra=1;
+ let serviceExtra=0;if((o.forceTakeaway||item.forceTakeaway)&&item.cat!=="hamburguesa"&&item.cat!=="bebida")serviceExtra=1;
  item.basePrice=Number(item.basePrice??item.price??0);item.optionExtra=optionExtra;item.serviceExtraUnit=serviceExtra;item.extraUnit=optionExtra+serviceExtra;item.regularUnitFinal=item.basePrice+item.extraUnit;item.unitFinal=o.courtesy?0:item.regularUnitFinal;
  const d=[];
  if(item.isPartExtra){d.push(`Adicional · ${item.polladaPart||o.part||"Presa"}`)}
@@ -728,7 +728,7 @@ function renderCash(){
  ];
  $('kpiOpening').textContent=money(state.openingAmount);$('kpiSales').textContent=money(sales);$('kpiCash').textContent=money(cash);$('kpiYape').textContent=money(yape);$('kpiYape').title=`Sandra: ${money(yapeSandra)} · Braulio: ${money(yapeBraulio)}`;$('kpiYapeAccounts').textContent=`Sandra: ${money(yapeSandra)} · Braulio: ${money(yapeBraulio)}`;$('kpiFiado').textContent=money(fiado);$('kpiGrandTotal').textContent=money(Number(state.openingAmount||0)+cash-expenseCash);$('inputCountedCash').value=state.countedAmount||"";
  const counted=Number(state.countedAmount||0),expected=Number(state.openingAmount||0)+cash-expenseCash,diff=counted-expected;$('cashDiffBanner').textContent=!counted&&expected?"Ingresa el efectivo contado para verificar.":Math.abs(diff)<.01?"Caja cuadrada.":diff>0?`Sobra ${money(diff)}.`:`Falta ${money(Math.abs(diff))}.`;
- $('cashBreakdown').innerHTML=groups.map((r,i)=>`<button type="button" class="break-row cash-break-button" onclick="showCashCategoryDetail('${CASH_GROUPS[i]}')"><strong>${r[0]} ↗</strong><span>Efectivo: ${money(r[1])}</span><span>Yape: ${money(r[2])}</span></button>`).join("")+`<div class="break-row"><strong>Baño</strong><span>Efectivo: ${money(bathroomCash)}</span><span>Yape: ${money(bathroomYape)}</span></div>`;
+ $('cashBreakdown').innerHTML=groups.map((r,i)=>`<button type="button" class="break-row cash-break-button" onclick="showCashCategoryDetail('${CASH_GROUPS[i]}')"><strong>${r[0]}　↗</strong><span>Efectivo: ${money(r[1])}</span><span>Yape: ${money(r[2])}</span></button>`).join("")+`<div class="break-row"><strong>Baño</strong><span>Efectivo: ${money(bathroomCash)}</span><span>Yape: ${money(bathroomYape)}</span></div>`;
  $('salesHistoryList').innerHTML=ps.length?ps.slice(0,30).map(p=>{const c=paidBy(p,"efectivo"),y=paidBy(p,"yape"),f=paidBy(p,"fiado")||Number(p.creditAmount||0),desc=p.methods?`Efectivo ${money(c)} · Yape ${money(y)}${p.yapeAccount?` (${p.yapeAccount})`:""}${f?` · Fiado ${money(f)}`:""}`:(p.method==="yape"?"Yape":"Efectivo");return `<div class="history-row"><span><strong>${esc(p.kind==="bathroom"?"Cobro de baño":p.slotName||"Pedido")}</strong><br><small class="muted">${new Date(p.createdAt||Date.now()).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})} · ${desc}</small></span><strong>${money(p.amount||0)}</strong></div>`}).join(""):'<div class="empty">Aún no hay pagos en este turno.</div>';
  $('shiftHistoryList').innerHTML=state.shiftHistory.length?state.shiftHistory.slice().reverse().map(h=>`<button class="history-row" onclick="showShiftDetail('${esc(h.id)}')"><span><strong>${esc(h.label||"Turno")}</strong><br><small class="muted">${new Date(h.openedAt).toLocaleString()} ${h.closedAt?"· Cerrado":"· Abierto"}</small></span><strong>${h.closedAt?money(h.totalSales||0):"Abierto"}</strong></button>`).join(""):'<div class="empty">Aún no hay aperturas ni cierres guardados.</div>';
  $('expenseTotal').textContent=money(sumBy(expenses,x=>x.amount));$('expenseHistoryList').innerHTML=expenses.length?expenses.slice().reverse().map(x=>`<div class="expense-row"><span><strong>${esc(x.person)}</strong><small class="muted" style="display:block">${new Date(x.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})} · ${x.method==="yape"?"Yape":"Efectivo"}${x.note?" · "+esc(x.note):""}</small></span><strong>${money(x.amount)}</strong></div>`).join(""):'<div class="muted">No hay gastos registrados en este turno.</div>';
@@ -768,7 +768,7 @@ window.showCashCategoryDetail=(key,shiftId=null)=>{
 };
 window.showShiftDetail=id=>{
  const h=state.shiftHistory.find(x=>x.id===id);if(!h)return;
- const rows=CASH_GROUPS.map(key=>{const label=({comidas:"Comidas",bebidas:"Bebidas",chichas:"Chichas",delivery:"Delivery"})[key],v=h.categoryBreakdown?.[key]||{efectivo:0,yape:0};return `<button type="button" class="break-row cash-break-button" onclick="showCashCategoryDetail('${key}','${esc(h.id)}')"><strong>${label} ↗</strong><span>Efectivo: ${money(v.efectivo)}</span><span>Yape: ${money(v.yape)}</span></button>`}).join("");
+ const rows=CASH_GROUPS.map(key=>{const label=({comidas:"Comidas",bebidas:"Bebidas",chichas:"Chichas",delivery:"Delivery"})[key],v=h.categoryBreakdown?.[key]||{efectivo:0,yape:0};return `<button type="button" class="break-row cash-break-button" onclick="showCashCategoryDetail('${key}','${esc(h.id)}')"><strong>${label}　↗</strong><span>Efectivo: ${money(v.efectivo)}</span><span>Yape: ${money(v.yape)}</span></button>`}).join("");
  $('shiftDetailContent').innerHTML=`<div class="breakdown"><div class="break-row"><strong>Apertura</strong>${money(h.openingAmount)}</div><div class="break-row"><strong>Ventas</strong>${money(h.totalSales||0)}</div><div class="break-row"><strong>Efectivo</strong>${money(h.cashSales||0)}</div><div class="break-row"><strong>Yape</strong>${money(h.yapeSales||0)}</div><div class="break-row"><strong>Fiado registrado</strong>${money(h.fiadoTotal||0)}</div><div class="break-row"><strong>Gastos de personal</strong>${money(h.expenseTotal||0)}</div><div class="break-row"><strong>Contado</strong>${money(h.countedCash||0)}</div><div class="break-row"><strong>Diferencia</strong>${money(h.difference||0)}</div>${rows}</div><p class="muted" style="margin-top:8px">Apertura: ${new Date(h.openedAt).toLocaleString()}<br>Cierre: ${h.closedAt?new Date(h.closedAt).toLocaleString():"Turno abierto"}</p>`;
  openModal("modalShiftDetail")
 };
@@ -854,4 +854,4 @@ setInterval(()=>{renderTables();if(selectedSlotId){renderTableDetail();if($("vie
 renderAll();if(!state.cashOpened)checkOpening();connectFirebase();
 </script>
 </body>
-</html> 
+</html>
